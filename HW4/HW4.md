@@ -182,8 +182,6 @@ static irqreturn_t hw2_isr(int irq, void *data)             /* 按鈕中斷 */
     wake_up_interruptible(&hw2->wq);                          /* 喚醒 poll()/ioctl 等待者 */
     return IRQ_HANDLED;
 }
-<img width="1305" height="1259" alt="image" src="https://github.com/user-attachments/assets/4c7d451b-3c75-4272-a18a-feab8055fa24" />
-
 ```
 
 裝置檔提供的操作：
@@ -378,6 +376,8 @@ root@zynq:/mnt/sd# grep hw2 /proc/interrupts
 1. RTL 產生 irq，經 GIC 61 進到 kernel。
 2. driver 的 `hw2_isr()` 記下 led_index，並喚醒 `poll()`。
 3. `hw2_app` 收到後停止跑馬燈；`/proc/interrupts` 的中斷計數從 0 變成 1。
+
+<img width="1305" height="1259" alt="image" src="https://github.com/user-attachments/assets/cc56e5b5-07fa-4ad4-9232-20a31598cbfa" />
 
 ---
 
