@@ -182,6 +182,8 @@ static irqreturn_t hw2_isr(int irq, void *data)             /* 按鈕中斷 */
     wake_up_interruptible(&hw2->wq);                          /* 喚醒 poll()/ioctl 等待者 */
     return IRQ_HANDLED;
 }
+<img width="1305" height="1259" alt="image" src="https://github.com/user-attachments/assets/4c7d451b-3c75-4272-a18a-feab8055fa24" />
+
 ```
 
 裝置檔提供的操作：
