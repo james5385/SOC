@@ -30,14 +30,6 @@
 - **按錯**：殭屍跳起 0.5 秒，這段時間按鈕失效。PC 遊戲端和 FPGA 硬體會**同時**鎖住。
 - 限時 **30 秒**。結束時畫面顯示消滅數、失誤數與命中率，板子的 LED 也會用**二進位**顯示消滅數。
 
-| 標題畫面 | 擊殺 | 按錯（鎖定 0.5 秒） | 時間到 |
-|---|---|---|---|
-| ![title](<img width="900" height="760" alt="image" src="https://github.com/user-attachments/assets/0601ae0c-757d-44a2-83c3-90472d5ee247" />
-) | ![kill](<img width="900" height="760" alt="image" src="https://github.com/user-attachments/assets/22a9f94a-c253-4964-be35-629105fe8cda" />
-) | ![miss](<img width="900" height="760" alt="image" src="https://github.com/user-attachments/assets/be987fc4-064b-4dae-a38c-0480f33afda7" />
-) | ![over](<img width="900" height="760" alt="image" src="https://github.com/user-attachments/assets/ddb7ba53-6547-4a5c-a8d8-370718eb2031" />
-) |
-
 | 顯示在哪裡 | 顯示什麼 |
 |---|---|
 | PC 的 pygame 視窗 | 殭屍、準心、子彈軌跡、爆血粒子、倒數時間條、擊殺/失誤數、按鈕是否鎖定、連線狀態 |
