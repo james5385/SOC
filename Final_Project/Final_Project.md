@@ -32,7 +32,11 @@
 
 | 標題畫面 | 擊殺 | 按錯（鎖定 0.5 秒） | 時間到 |
 |---|---|---|---|
-| ![title](docs/images/game_title.png) | ![kill](docs/images/game_kill.png) | ![miss](docs/images/game_miss.png) | ![over](docs/images/game_over.png) |
+| ![title](<img width="900" height="760" alt="image" src="https://github.com/user-attachments/assets/0601ae0c-757d-44a2-83c3-90472d5ee247" />
+) | ![kill](<img width="900" height="760" alt="image" src="https://github.com/user-attachments/assets/22a9f94a-c253-4964-be35-629105fe8cda" />
+) | ![miss](<img width="900" height="760" alt="image" src="https://github.com/user-attachments/assets/be987fc4-064b-4dae-a38c-0480f33afda7" />
+) | ![over](<img width="900" height="760" alt="image" src="https://github.com/user-attachments/assets/ddb7ba53-6547-4a5c-a8d8-370718eb2031" />
+) |
 
 | 顯示在哪裡 | 顯示什麼 |
 |---|---|
