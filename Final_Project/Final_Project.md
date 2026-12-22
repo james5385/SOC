@@ -1,582 +1,440 @@
-# ShotZombie：在 FPGA 上掛載 Linux 的打殭屍小遊戲BANG
+# ShotZombie 打殭屍
 
-> 參考手機小遊戲「打殭屍」的玩法，用 EGO-XZ7（Zynq-7020）的三顆實體按鈕當槍。
-> PL 用 RTL 做按鈕偵測與時間戳記，透過 **AXI4-Lite 從端 / AXI4 主端 / 中斷** 交給 PS 上的 **Linux**，
-> 再由橋接程式送到 PC 上的 **Python（pygame）遊戲畫面**。
+用 FPGA 板子上的三顆按鈕打殭屍，遊戲畫面顯示在電腦上。
 
-#### 組員 & 分工
+- **板子**：EGO-XZ7（Zynq-7020），上面跑 Linux
+- **FPGA 電路（VHDL）**：偵測按鈕、記錄按下的時間
+- **電腦（Python）**：顯示遊戲畫面、判斷有沒有打中、計分
 
+#### 組員與分工
 
-
+| 學號 | 姓名 | 分工 |
+|---|---|---|
+| F115112117 | 林子翔 |
+| F115112117 | 林于翔 |
 
 #### 目錄
-- [0. 遊戲玩法與成果](#0-遊戲玩法與成果)
-- [一、Specifications 規格](#一specifications-規格)
-- [二、Analysis（Breakdown）](#二analysisbreakdown)
-- [三、Design 設計](#三design-設計)
-  - [1. 架構](#1-架構根據-breakdown-定義子模組間的-input--output-關係)
-  - [2. FSMs](#2-fsms)
-  - [3. 流程圖（AOV）](#3-流程圖aov)
-  - [4. APIs](#4-apis)
-- [四、Verification 測試報告（期待 vs. 量測）](#四verification-測試報告期待-vs-量測)
-- [附錄：檔案位置與建置方式](#附錄檔案位置與建置方式)
+
+1. [怎麼玩](#1-怎麼玩)
+2. [怎麼執行](#2-怎麼執行)
+3. [規格 Specifications](#3-規格-specifications)
+4. [功能拆解 Analysis](#4-功能拆解-analysis)
+5. [設計 Design](#5-設計-design)
+6. [每個程式在做什麼 APIs](#6-每個程式在做什麼-apis)
+7. [測試結果 Verification](#7-測試結果-verification)
+8. [檔案在哪裡](#8-檔案在哪裡)
 
 ---
 
-## 0. 遊戲玩法與成果
+## 1. 怎麼玩
 
-- 畫面上有三列（左 / 中 / 右），殭屍隨機疊成 6 層，**只有最下面那一隻可以打**。
-- 按下它所在那一列的按鈕（BTNL / BTNC / BTNR）就會消滅它，上面的殭屍往下補一隻。
-- **按錯**：殭屍跳起 0.5 秒，這段時間按鈕失效。PC 遊戲端和 FPGA 硬體會**同時**鎖住。
-- 限時 **30 秒**。結束時畫面顯示消滅數、失誤數與命中率，板子的 LED 也會用**二進位**顯示消滅數。
+| 標題畫面 | 打中 | 按錯 | 時間到 |
+|---|---|---|---|
+| ![標題畫面](docs/images/game_title.png) | ![打中](docs/images/game_kill.png) | ![按錯](docs/images/game_miss.png) | ![時間到](docs/images/game_over.png) |
 
-| 顯示在哪裡 | 顯示什麼 |
-|---|---|
-| PC 的 pygame 視窗 | 殭屍、準心、子彈軌跡、爆血粒子、倒數時間條、擊殺/失誤數、按鈕是否鎖定、連線狀態 |
-| 板上 LED LD0~LD2 | 哪一顆按鈕正在被按（硬體直接顯示） |
-| 板上 LED LD6 / LD7 | 遊戲進行中 / 按錯鎖定中 |
-| 板上 LED LD0~LD7（遊戲結束後） | 消滅數的二進位 |
-| 板子 Linux console（PuTTY） | 自我測試結果、驅動 `dmesg` 訊息 |
+1. 殭屍排成左、中、右三列，**只能打最下面那一隻**。
+2. 牠在哪一列，就按哪一顆按鈕：
+
+   | 按鈕 | 打哪一列 |
+   |---|---|
+   | BTNL | 左 |
+   | BTNC | 中 |
+   | BTNR | 右 |
+
+3. **打中**：殭屍消失，上面的往下補。
+4. **按錯**：殭屍跳起來，按鈕鎖住 0.5 秒。
+5. 一局 **30 秒**，看你能打幾隻。
+
+只能用板子上的按鈕打，電腦鍵盤不能打（鍵盤只有 Esc，用來關閉遊戲）。
 
 ---
 
-## 一、Specifications 規格
+## 2. 怎麼執行
 
-### 1. 功能（Functional Requirements）
+### 需要準備
+
+- EGO-XZ7 板子，和裝好 Debian Linux 的 SD 卡
+- 兩條 USB 線：一條接 JTAG（燒錄用），一條接 UART（傳資料用）
+- Windows 電腦，裝好 Xilinx SDK 2018.3 和 Python 3.12
+- Python 套件：
+
+```powershell
+pip install -r python/requirements.txt
+```
+
+### 步驟
+
+1. 接好線，板子用 SD 卡開機。
+2. 用 PuTTY 連上板子（速率 115200），以 root 登入，看到 `#` 之後**把 PuTTY 關掉**。
+3. 在專案資料夾執行下面的指令，`COM5` 換成你的 COM port：
+
+```powershell
+.\start_shotzombie.bat COM5
+```
+
+這個檔案會自動做三件事：
+
+1. 把電路燒進 FPGA
+2. 啟動板子上的橋接程式
+3. 打開遊戲
+
+看到標題畫面後，按板子上任一顆按鈕就開始。板子斷電後電路會消失，所以每次重開機都要再執行一次。
+
+---
+
+## 3. 規格 Specifications
+
+### 功能
 
 | 編號 | 功能 |
 |---|---|
-| F1 | 三顆按鈕對應三列射擊（BTNL=左、BTNC=中、BTNR=右） |
-| F2 | 按鈕在硬體內做同步化與消抖（20 ms），每按一次只產生一筆事件 |
-| F3 | 每筆事件帶有硬體毫秒時間戳記（28 bit） |
-| F4 | 事件先存進硬體 FIFO，PS 可用兩種方式取得：**暫存器讀取**（FIFO 模式），或由 **AXI 主端寫進 DDR 環形緩衝區**（DMA 模式） |
-| F5 | 有新事件時發出中斷（IRQ_F2P），Linux 驅動在中斷中收資料 |
-| F6 | 按錯時，硬體依 `LOCK_MS`（預設 500 ms）鎖住按鈕 |
-| F7 | Linux 上提供 `/dev/shotzombie`（read / poll / ioctl） |
-| F8 | 板端橋接程式把事件轉成文字協定，經 **TCP 5555** 或 **UART** 送給 PC |
-| F9 | PC 端遊戲判斷命中/失誤、計分、計時 30 秒、畫出動畫與音效 |
-| F10 | 遊戲結束後把消滅數送回板子，用 LED 顯示 |
-| F11 | 沒接板子時可以只用鍵盤玩（A/S/D、←↓→） |
+| F1 | 三顆按鈕分別打左、中、右三列 |
+| F2 | 按一下只算一次，不會因為按鈕彈跳而重複計算 |
+| F3 | 每次按下都記錄時間（毫秒） |
+| F4 | 按錯時鎖住按鈕 0.5 秒，電腦和 FPGA 會一起鎖 |
+| F5 | 電腦顯示畫面、播放音效、計分、倒數 30 秒 |
+| F6 | 遊戲結束後，板子的 LED 用二進位顯示打了幾隻 |
 
-### 2. 效能（Performance）
+### 效能
 
-| 項目 | 規格 | 依據 |
-|---|---|---|
-| PL 時脈 | 50 MHz（FCLK_CLK0） | `ps7_config.tcl` |
-| 消抖時間 | 20 ms（1,000,000 個 clock） | `btn_debounce.vhd` |
-| 時間戳記解析度 / 範圍 | 1 ms / 28 bit，約 74.6 小時才繞回 | `game_core.vhd` |
-| 硬體事件 FIFO | 16 筆 × 32 bit | `event_fifo.vhd` |
-| DDR 環形緩衝區 | 256 筆 × 32 bit（1 KB） | `shotzombie.c` |
-| 鎖定時間 | 0 ~ 65,535 ms 可設，預設 500 ms | `LOCK_MS` 暫存器 |
-| 按下到畫面反應 | 設計值 < 50 ms（消抖 20 ms + 橋接輪詢 ≤ 2 ms + UART 約 1.3 ms + 畫面一格 16.7 ms） | 推估 |
-| 畫面更新率 | 60 FPS | `shotzombie.py` |
-| 時序 | WNS ≥ 0 | 實測 +12.956 ns，見第四節 |
+| 項目 | 數值 |
+|---|---|
+| FPGA 時脈 | 50 MHz |
+| 按鈕消抖時間 | 20 ms |
+| 時間精度 | 1 ms |
+| FPGA 最多暫存幾次按鈕 | 16 次 |
+| 遊戲畫面 | 每秒 60 張 |
+| 按下到畫面反應 | 50 ms 以內（估算值，未實測） |
 
-### 3. 介面（Interface）與腳位
+### 介面
 
-**內部介面（PS ↔ PL）**
+| 從哪裡到哪裡 | 用什麼傳 |
+|---|---|
+| 按鈕、LED ↔ FPGA 電路 | 板子上的腳位 |
+| FPGA 電路 ↔ Linux | AXI4-Lite，位址 `0x43C00000` |
+| 板子 ↔ 電腦 | USB-UART，115200 |
 
-| 介面 | 方向 | 用途 |
-|---|---|---|
-| M_AXI_GP0 → `S00_AXI`（AXI4-Lite） | PS → PL | 讀寫暫存器，基底位址 `0x43C0_0000`，64 KB |
-| `M00_AXI`（AXI4）→ S_AXI_HP0 | PL → DDR | IP 主動把事件寫進 DDR 環形緩衝區 |
-| `irq` → IRQ_F2P[0] | PL → PS | 準位觸發中斷（GIC SPI 29） |
+**LED 代表什麼**
 
-**外部介面**
+| LED | 意思 |
+|---|---|
+| LD0 ~ LD2 | 左、中、右按鈕正在被按 |
+| LD6 | 遊戲連線中，按鈕可以用 |
+| LD7 | 按錯了，按鈕鎖住中 |
+| LD0 ~ LD7（遊戲結束後） | 用二進位顯示打了幾隻 |
 
-| 介面 | 規格 | 用途 |
-|---|---|---|
-| USB-UART（UART1） | 115200 8N1 | Linux console，也可以當遊戲連線 |
-| Ethernet（ENET0） | TCP port 5555 | PetaLinux 版的遊戲連線 |
-| GPIO：按鈕 / LED | LVCMOS33 | 見下表 |
+### 限制
 
-**腳位（`hw/constraints/shotzombie.xdc`）**
-
-| 訊號 | 腳位 | 用途 |
-|---|---|---|
-| btn[0] | N15（BTNL） | 左列 |
-| btn[1] | P16（BTNC） | 中列 |
-| btn[2] | R18（BTNR） | 右列 |
-| led[0..2] | T22 / T21 / U22 | 按鈕按下 |
-| led[3..5] | U21 / V22 / W22 | 遊戲結束時顯示分數 |
-| led[6] | U19 | 遊戲進行中 |
-| led[7] | U14 | 按錯鎖定中 |
-
-**文字協定（每行以 `\n` 結尾）**
-
-| 方向 | 訊息 | 意義 |
-|---|---|---|
-| 板子 → PC | `HELLO SHOTZOMBIE 1` | 連線成功 |
-| 板子 → PC | `BTN <列 0..2> <毫秒>` | 按鈕事件 |
-| 板子 → PC | `PONG` | 回應 PING |
-| PC → 板子 | `START` / `STOP` | 開始（清空 FIFO、致能按鈕）/ 停止 |
-| PC → 板子 | `LOCK <ms>` | 按錯，鎖住按鈕 |
-| PC → 板子 | `LED <0..255>` / `LEDAUTO` | LED 顯示分數 / 回到自動顯示 |
-| PC → 板子 | `PING` | 測試連線 |
-
-### 4. 驗證需求（Verification）與測試腳本
-
-| 編號 | 驗證項目 | 驗證的功能 | 測試腳本 / 工具 |
-|---|---|---|---|
-| V1 | RTL + AXI 自我檢查測試平台 | F2~F6、F10 | `shotzombie/hw/sim/tb_shotzombie.vhd`、`run_sim.bat`（xsim） |
-| V2 | 遊戲規則與 TCP 協定單元測試 | F8、F9 | `python/test_shotzombie.py`（unittest） |
-| V3 | 合成 / 實作：時序與資源 | 效能 | `shotzombie/hw/scripts/build_hw.tcl` → `timing_summary.rpt`、`utilization.rpt` |
-| V4 | 實機暫存器自我測試 | F1~F3、F10 | `zombie_bridge_devmem.py --test` |
-| V5 | 實機整合 Demo | 全部 | `start_shotzombie.bat` |
-
-V1~V3 的實際執行結果填在第四節；V4、V5 需要實機，Demo 時填入。
-
-### 5. 限制（Limitations）
-
-- 只有單人、三顆按鈕；同時按兩顆時只記錄編號最小的那一列（優先權編碼器）。
-- 遊戲畫面在 PC 上，板子本身沒有螢幕輸出（沒有用 HDMI/VGA）。
-- 現有 SD 卡是 Debian 8（kernel 4.0），沒有 kernel 原始碼，無法編譯 `shotzombie.ko`；
-  目前 Demo 用 `/dev/mem` 的 user space 橋接程式（FIFO 輪詢模式），**中斷與 AXI 主端 DMA 路徑在模擬中驗證**，實機要用 PetaLinux 2018.3 映像才會用到。
-- 板子斷電後 PL 的內容會消失，每次開機都要用 JTAG 重新燒錄 bitstream。
-- 沒有存檔與排行榜功能，「最佳成績」只保存在這次執行。
+- 一定要接板子才能玩，只支援一個人。
+- 三顆按鈕如果在同一瞬間按下，只算一顆，順序是左、中、右。
+- 遊戲畫面在電腦上，板子沒有接螢幕。
+- 我們也寫了「中斷」和「DMA」兩種傳資料的方式，但目前 SD 卡的 Linux 不能編譯我們的驅動程式，所以**這兩個只在模擬中測過，Demo 沒有用到**。
 
 ---
 
-## 二、Analysis（Breakdown）
+## 4. 功能拆解 Analysis
 
-把「打殭屍」拆成「輸入 → 事件傳遞 → 作業系統 → 遊戲 → 輸出顯示」五個子功能，每個子功能再對應到實作的模組：
-
-```mermaid
-flowchart LR
-    G["ShotZombie"] --> A["1 按鈕輸入"]
-    G --> B["2 事件傳遞 PL→PS"]
-    G --> C["3 Linux 系統"]
-    G --> D["4 遊戲邏輯 PC"]
-    G --> E["5 輸出顯示"]
-
-    A --> A1["同步化 + 消抖<br/>btn_debounce ×3"]
-    A --> A2["毫秒時間戳<br/>game_core: ms tick"]
-    A --> A3["按錯鎖定<br/>lockout_timer"]
-
-    B --> B1["事件暫存<br/>event_fifo"]
-    B --> B2["暫存器介面<br/>S00_AXI AXI4-Lite"]
-    B --> B3["寫入 DDR<br/>M00_AXI AXI4 Master"]
-    B --> B4["中斷通知<br/>irq → IRQ_F2P"]
-
-    C --> C1["核心驅動<br/>shotzombie.ko"]
-    C --> C2["橋接程式<br/>zombie_bridge / devmem.py"]
-
-    D --> D1["規則<br/>ZombieGame"]
-    D --> D2["連線<br/>TcpLink / SerialLink"]
-
-    E --> E1["pygame 畫面 + 音效"]
-    E --> E2["板上 LED"]
-```
-
-| 子功能 | 硬體（PL） | 軟體（PS / PC） |
-|---|---|---|
-| 1 按鈕輸入 | `btn_debounce.vhd`、`game_core.vhd`、`lockout_timer.vhd` | — |
-| 2 事件傳遞 | `event_fifo.vhd`、`shotzombie_v1_0_S00_AXI.vhd`、`shotzombie_v1_0_M00_AXI.vhd`、`shotzombie_v1_0.vhd` | — |
-| 3 Linux 系統 | Block Design：PS7 + AXI Interconnect + HP0 | `shotzombie.c`、`zombie_bridge.c`、`zombie_bridge_devmem.py` |
-| 4 遊戲邏輯 | — | `python/shotzombie.py`（`ZombieGame`、`BoardLink`） |
-| 5 輸出顯示 | LED 多工（`game_core.vhd`） | pygame 畫面、`LED` 指令 |
-
----
-
-## 三、Design 設計
-
-### 1. 架構（根據 Breakdown 定義子模組間的 input / output 關係）
-
-```mermaid
-flowchart LR
-    subgraph BOARD["EGO-XZ7 板子"]
-        BTN["BTNL/BTNC/BTNR"]
-        LED["LED[7:0]"]
-        subgraph PL["PL：shotzombie_v1_0 IP"]
-            DB["btn_debounce ×3"]
-            TICK["1 ms tick<br/>28-bit ms 計數器"]
-            LOCK["lockout_timer"]
-            FIFO["event_fifo<br/>16 × 32 bit"]
-            SLV["S00_AXI<br/>AXI4-Lite 暫存器"]
-            GLUE["DMA glue<br/>位址 / wr_idx"]
-            MST["M00_AXI<br/>AXI4 Master FSM"]
-        end
-        subgraph PS["PS：ARM Cortex-A9 + Linux"]
-            DDR[("DDR<br/>環形緩衝區 256 筆")]
-            DRV["shotzombie.ko<br/>/dev/shotzombie"]
-            BR["zombie_bridge"]
-        end
-    end
-    subgraph PC["PC (Windows)"]
-        GAME["shotzombie.py<br/>pygame"]
-    end
-
-    BTN -->|"btn[2:0]"| DB
-    DB -->|"press[2:0]"| FIFO
-    TICK -->|"ts_ms"| FIFO
-    TICK -->|"tick_ms"| LOCK
-    LOCK -->|"locked：擋掉按鍵"| FIFO
-    FIFO -->|"ev_dout / empty"| SLV
-    FIFO -->|"ev_dout / empty"| GLUE
-    GLUE -->|"start, addr, data"| MST
-    MST -->|"AXI4 寫入 HP0"| DDR
-    MST -->|"done → irq_set"| SLV
-    SLV -->|"enable / lock_trig / lock_ms / led_ctrl"| LOCK
-    SLV -->|"irq"| DRV
-    DRV <-->|"GP0 讀寫暫存器"| SLV
-    DDR -->|"讀取事件"| DRV
-    DRV -->|"read() 事件"| BR
-    BR <-->|"TCP 5555 / UART：BTN、LOCK、LED"| GAME
-    SLV -->|"led_ctrl"| LED
-```
-
-**子模組 I/O 關係表**
-
-| 來源 → 目的 | 訊號 | 寬度 | 說明 |
-|---|---|---|---|
-| 板子 → `btn_debounce` | `btn_in` | 1 ×3 | 未同步的按鈕腳位 |
-| `btn_debounce` → `game_core` | `btn_press` / `btn_level` | 1 ×3 | 按下瞬間 1 個 clock 的脈衝 / 穩定的按住狀態 |
-| `game_core` → `lockout_timer` | `tick_ms`、`lock_trig`、`lock_ms` | 1、1、16 | 每 1 ms 的脈衝、開始鎖定、鎖定長度 |
-| `lockout_timer` → `game_core` | `locked` | 1 | 鎖定中，按鍵不會進 FIFO |
-| `game_core` → `event_fifo` | `wr_en`、`din` | 1、32 | `push = enable & !locked & 有按鍵`；事件字 |
-| `event_fifo` → `S00_AXI` | `dout`、`empty`、`full`、`count` | 32、1、1、5 | 讀 EVENT 暫存器時彈出一筆 |
-| `S00_AXI` → `game_core` | `enable`、`fifo_clr`、`lock_trig`、`lock_ms`、`led_ctrl` | — | 由 CTRL / LOCK_MS / LED 暫存器產生 |
-| DMA glue → `M00_AXI` | `start`、`wr_addr`、`wr_data` | 1、32、32 | `addr = DMA_ADDR + 4 × (wr_idx & DMA_MASK)` |
-| `M00_AXI` → DMA glue | `busy`、`done`、`error` | 1 | 寫入完成 → `wr_idx + 1`、觸發中斷 |
-| `S00_AXI` → PS | `irq` | 1 | `irq_pending AND IRQ_EN` |
-
-**事件字格式（32 bit）**
-
-| bit | 31 | 30 | 29:28 | 27:0 |
-|---|---|---|---|---|
-| 意義 | valid（固定 1） | 保留 0 | 列 0/1/2 | 毫秒時間戳 |
-
-**暫存器表（S00_AXI，基底 `0x43C0_0000`）**
-
-| 位移 | 名稱 | 存取 | 說明 |
-|---|---|---|---|
-| 0x00 | CTRL | RW | [0] ENABLE [1] IRQ_EN [2] DMA_EN；寫 1 觸發：[8] FIFO_CLR [9] LOCK [10] DMA_RST |
-| 0x04 | STATUS | RO | [2:0] 按鈕 [3] 鎖定 [4] FIFO 空 [5] 滿 [6] 溢位 [7] DMA 忙碌 [8] DMA 錯誤 [20:16] 數量 |
-| 0x08 | EVENT | RO | 讀取即彈出一筆（只在 FIFO 模式）；空的時候讀到 0 |
-| 0x0C | IRQ_STAT | RW1C | [0] 中斷待處理，寫 1 清除 |
-| 0x10 | LOCK_MS | RW | 鎖定時間（ms），預設 500 |
-| 0x14 | DMA_ADDR | RW | DDR 環形緩衝區實體位址 |
-| 0x18 | DMA_MASK | RW | 環形緩衝區筆數 − 1，預設 255 |
-| 0x1C | DMA_WR_IDX | RO | AXI 主端已寫入的事件數 |
-| 0x20 | LED | RW | [7:0] 圖樣 [8] 軟體覆寫 |
-| 0x24 | TIME_MS | RO | 毫秒計數器 |
-| 0x28 | VERSION | RO | `0x5A0B0100` |
-| 0x2C | SCRATCH | RW | 讀寫測試用 |
-
-### 2. FSMs
-
-**(a) AXI4 主端寫入 FSM（`shotzombie_v1_0_M00_AXI.vhd`）**
-
-```mermaid
-stateDiagram-v2
-    [*] --> S_IDLE
-    S_IDLE --> S_ADDR_DATA: start=1 / 鎖存 addr,data；AWVALID=WVALID=1
-    S_ADDR_DATA --> S_ADDR_DATA: AW 或 W 還沒握手（各自握手後拉低 VALID）
-    S_ADDR_DATA --> S_RESP: AW 與 W 都握手完成 / BREADY=1
-    S_RESP --> S_RESP: 等待 BVALID
-    S_RESP --> S_IDLE: BVALID=1 / done 脈衝，error=BRESP[1]
-```
-
-**(b) 鎖定計時器（`lockout_timer.vhd`）**
-
-```mermaid
-stateDiagram-v2
-    [*] --> UNLOCKED
-    UNLOCKED --> LOCKED: lock_trig / remaining = LOCK_MS
-    LOCKED --> LOCKED: tick_ms / remaining - 1
-    LOCKED --> LOCKED: lock_trig / 重新計時
-    LOCKED --> UNLOCKED: remaining = 0
-```
-
-**(c) 按鈕消抖（`btn_debounce.vhd`）**
-
-```mermaid
-stateDiagram-v2
-    [*] --> STABLE
-    STABLE --> COUNTING: 同步後的輸入 ≠ stable
-    COUNTING --> STABLE: 輸入又變回來 / cnt = 0（視為彈跳）
-    COUNTING --> COUNTING: 輸入維持不同 / cnt + 1
-    COUNTING --> STABLE: cnt = 20 ms / stable 更新；若由 0→1 輸出 btn_press 脈衝
-```
-
-**(d) AXI4-Lite 從端握手（`shotzombie_v1_0_S00_AXI.vhd`）**
-
-```mermaid
-stateDiagram-v2
-    state WriteChannel {
-        [*] --> W_IDLE
-        W_IDLE --> W_ACCEPT: AWVALID & WVALID & !BVALID / AWREADY=WREADY=1
-        W_ACCEPT --> W_RESP: 寫入暫存器、產生觸發脈衝 / BVALID=1
-        W_RESP --> W_IDLE: BREADY=1
-    }
-    state ReadChannel {
-        [*] --> R_IDLE
-        R_IDLE --> R_ADDR: ARVALID & !RVALID / ARREADY=1、鎖存位址
-        R_ADDR --> R_DATA: 依位址選資料；讀 EVENT 時送出 pop / RVALID=1
-        R_DATA --> R_IDLE: RREADY=1
-    }
-```
-
-**(e) 遊戲狀態機（`python/shotzombie.py` 的 `ZombieGame`）**
-
-```mermaid
-stateDiagram-v2
-    [*] --> title
-    title --> play: 任一按鈕 / start()：產生 6 隻殭屍、計時 30 s
-    play --> play: 按對 / kill：kills+1、殭屍下移
-    play --> play: 按錯 / miss：鎖 0.5 s、送 LOCK 500
-    play --> play: 鎖定中按鈕 / locked（忽略）
-    play --> over: 時間到 / 送 LED <kills>
-    over --> play: 1.5 s 後任一按鈕 / 重新開始、送 LEDAUTO
-```
-
-### 3. 流程圖（AOV）
-
-**(a) 系統啟動到一局遊戲（AOV：每個節點是一個活動，箭頭是先後順序）**
+把整個遊戲拆成五件事：
 
 ```mermaid
 flowchart TD
-    S1["板子上電、Linux 開機"] --> S2["JTAG 燒錄 shotzombie.bit<br/>program_pl.tcl"]
-    S2 --> S3{"使用哪一種 Linux 映像？"}
-    S3 -->|"PetaLinux"| S4a["modprobe shotzombie<br/>配置 DDR 環形緩衝區、註冊中斷"]
-    S4a --> S5a["zombie-bridge 監聽 TCP 5555"]
-    S3 -->|"Debian 8 現有 SD 卡"| S4b["start_bridge.py 上傳 + 啟動<br/>zombie_bridge_devmem.py -s"]
-    S4b --> S5b["設定 FCLK0 = 50 MHz、檢查 VERSION"]
-    S5a --> S6["PC 執行 shotzombie.py<br/>收到 HELLO SHOTZOMBIE 1"]
-    S5b --> S6
-    S6 --> S7["PC 送 START、LEDAUTO<br/>清空 FIFO、致能按鈕"]
-    S7 --> S8["標題畫面：按任一按鈕開始"]
-    S8 --> S9["遊戲中 30 秒：處理按鈕事件"]
-    S9 --> S10["時間到：顯示結果<br/>PC 送 LED kills"]
-    S10 --> S11{"再玩一次？"}
-    S11 -->|"按按鈕"| S7b["送 LEDAUTO、重新開始"] --> S9
-    S11 -->|"關閉視窗"| S12["PC 送 STOP；橋接程式停止"]
+    G["打殭屍遊戲"] --> A["1 讀按鈕"]
+    G --> B["2 把資料交給 Linux"]
+    G --> C["3 把資料傳到電腦"]
+    G --> D["4 判斷有沒有打中"]
+    G --> E["5 顯示結果"]
 ```
 
-**(b) 一次按鈕事件的資料路徑**
+| 要做的事 | 在哪裡做 | 負責的程式 |
+|---|---|---|
+| 1 讀按鈕 | FPGA | `btn_debounce`、`lockout_timer`、`game_core` |
+| 2 把資料交給 Linux | FPGA | `event_fifo`、`S00_AXI` |
+| 3 把資料傳到電腦 | 板子的 Linux | `zombie_bridge_devmem.py` |
+| 4 判斷有沒有打中 | 電腦 | `shotzombie.py` |
+| 5 顯示結果 | 電腦、板子 | `shotzombie.py` 畫畫面，`game_core` 控制 LED |
+
+---
+
+## 5. 設計 Design
+
+### 5.1 架構
 
 ```mermaid
-sequenceDiagram
-    participant P as 玩家
-    participant PL as PL (RTL)
-    participant AXI as AXI (Lite / Master)
-    participant L as Linux 驅動 / 橋接
-    participant G as PC 遊戲
-    P->>PL: 按下 BTNC
-    PL->>PL: 同步化 + 消抖 20 ms → press 脈衝
-    PL->>PL: 沒鎖定且已致能 → 事件字 {1,0,01,ms} 寫入 FIFO
-    alt DMA 模式（PetaLinux 驅動）
-        PL->>AXI: M00_AXI 把事件寫進 DDR ring[wr_idx]
-        AXI-->>PL: BRESP OK → wr_idx+1，IRQ
-        L->>AXI: 中斷中讀 DMA_WR_IDX、讀 DDR ring、寫 IRQ_STAT 清除
-    else FIFO 模式（devmem / bare-metal）
-        L->>AXI: 輪詢讀 EVENT 暫存器（讀取即彈出）
+flowchart TD
+    BTN["按鈕"] --> DB
+    subgraph FPGA["FPGA 電路"]
+        DB["消抖<br/>btn_debounce"] --> CORE["檢查有沒有鎖住<br/>加上列號和時間<br/>game_core"]
+        LOCK["鎖定計時<br/>lockout_timer"] --> CORE
+        CORE --> FIFO["排隊暫存<br/>event_fifo"]
+        FIFO --> AXI["暫存器<br/>S00_AXI"]
+        AXI --> LOCK
     end
-    L->>G: "BTN 1 123456"
-    G->>G: shoot(1)：命中 → kill / 失誤 → miss
-    opt 按錯
-        G->>L: "LOCK 500"
-        L->>AXI: 寫 LOCK_MS=500、CTRL.LOCK=1
-        AXI->>PL: lockout_timer 鎖 500 ms、LED7 亮
+    subgraph LINUX["板子上的 Linux"]
+        BR["橋接程式<br/>zombie_bridge_devmem.py"]
     end
+    subgraph PC["電腦"]
+        GAME["遊戲<br/>shotzombie.py"]
+    end
+    AXI <-->|"AXI4-Lite"| BR
+    BR <-->|"USB-UART"| GAME
+    CORE --> LED["LED"]
+    GAME --> SCREEN["遊戲畫面"]
 ```
 
-### 4. APIs
+### 5.2 按一下按鈕會發生什麼事
 
-格式依照：**輸入（inputs）／輸出（outputs）／參數（parameters，設定）／方法（method：① 演算法步驟、② use case：期待的 input data set 與 output、在哪裡被呼叫）**。
+以按下中間的 BTNC 為例：
 
-#### 4.1 `btn_debounce`（RTL）
-- **inputs**：`clk`、`rst`、`btn_in`（按鈕腳位）
-- **outputs**：`btn_level`（穩定狀態）、`btn_press`（按下瞬間 1 clock 脈衝）
-- **parameters**：`G_DEBOUNCE_CYCLES = 1_000_000`（20 ms @ 50 MHz）、`G_ACTIVE_LOW = false`
-- **method**
-  1. 演算法：兩級正反器同步化 → 與 `stable` 比較，不同就計數，連續不同滿 `G_DEBOUNCE_CYCLES` 才更新 `stable` → `btn_press = stable AND NOT stable_d`（上升緣）。
-  2. use case：期待 input = 按鈕彈跳 5 ms 後穩定按住 100 ms；output = 一個 `btn_press` 脈衝，`btn_level` 在穩定 20 ms 後變 1。由 `game_core` 用 `for generate` 產生 3 個。
+1. **消抖**：等訊號穩定 20 ms，確定是真的按下。
+2. **打包**：FPGA 把「中間列」和「現在時間」包成一筆 32 bit 的資料。
+3. **排隊**：資料放進 FIFO，等 Linux 來拿。
+4. **讀取**：橋接程式透過 AXI4-Lite 把資料讀走。
+5. **傳送**：橋接程式送出一行文字 `BTN 1 123456` 給電腦（1 是中間列，123456 是毫秒）。
+6. **判斷**：遊戲看最下面的殭屍是不是在中間。
+   - 是：殭屍消失，加一分。
+   - 不是：電腦送 `LOCK 500` 回板子，FPGA 把按鈕鎖住 500 ms，LD7 亮。
 
-#### 4.2 `lockout_timer`（RTL）
-- **inputs**：`tick_ms`、`lock_trig`、`lock_ms[15:0]`
-- **outputs**：`locked`
-- **parameters**：無（長度由 `LOCK_MS` 暫存器設定）
-- **method**
-  1. 演算法：`lock_trig` 時載入 `remaining = lock_ms`；每個 `tick_ms` 減 1；`locked = (remaining ≠ 0)`。
-  2. use case：期待 input = `lock_ms = 500`、觸發一次；output = `locked` 維持 500 ms 後回 0。由驅動 `ioctl(SZ_IOC_LOCK)` 或橋接程式收到 `LOCK 500` 時寫 CTRL[9] 觸發。
+**一筆資料的內容**
 
-#### 4.3 `event_fifo`（RTL）
-- **inputs**：`wr_en`、`din[31:0]`、`rd_en`、`rst`
-- **outputs**：`dout[31:0]`（first-word-fall-through）、`empty`、`full`、`count[4:0]`
-- **parameters**：`G_WIDTH = 32`、`G_DEPTH_LOG2 = 4`（16 筆）
-- **method**
-  1. 演算法：環形陣列 + 讀/寫指標；`do_wr = wr_en AND NOT full`、`do_rd = rd_en AND NOT empty`；同時讀寫時 `count` 不變。
-  2. use case：期待 input = 連續寫入 3 筆再讀 1 筆；output = `count = 2`，`dout` 為第 2 筆。由 `game_core` 寫入，`S00_AXI`（讀 EVENT）或 DMA glue 讀出。
-
-#### 4.4 `game_core`（RTL 頂層）
-- **inputs**：`btn_in[2:0]`、`enable`、`lock_trig`、`lock_ms`、`fifo_clr`、`led_ctrl[8:0]`、`ev_rd_en`
-- **outputs**：`led_out[7:0]`、`ev_dout`、`ev_empty`、`ev_full`、`ev_count`、`ev_push`、`overflow`、`btn_level`、`locked`、`ts_ms[27:0]`
-- **parameters**：`G_CLK_FREQ_HZ = 50_000_000`、`G_DEBOUNCE_CYCLES`
-- **method**
-  1. 演算法：3 個消抖 → 每 50,000 clock 產生 `tick_ms` 並讓 `ms_cnt + 1` → 優先權編碼取得列號 → `push = enable AND NOT locked AND 有按鍵` → 事件字寫進 FIFO；FIFO 滿時設定溢位旗標；LED 預設顯示 `{locked, enable, 000, level}`，`led_ctrl[8] = 1` 時改成軟體值。
-  2. use case：期待 input = `enable = 1`，按 BTNR；output = FIFO 多一筆 `0xA0000000 | ms`，`ev_push` 脈衝一次，LED2 亮。
-
-#### 4.5 `shotzombie_v1_0_S00_AXI`（AXI4-Lite 從端）
-- **inputs**：AXI4-Lite 五個通道（AW/W/B/AR/R）；狀態訊號（`ev_dout`、`btn_level`、`locked`、`ts_ms`、`dma_wr_idx`、`irq_set`…）
-- **outputs**：控制訊號（`enable`、`irq_en`、`dma_en`、`fifo_clr`、`lock_trig`、`dma_rst`、`lock_ms`、`dma_addr`、`dma_mask`、`led_ctrl`、`ev_pop`）、`irq`
-- **parameters**：`C_S_AXI_DATA_WIDTH = 32`、`C_S_AXI_ADDR_WIDTH = 6`（12 個暫存器）
-- **method**
-  1. 演算法：寫入時 AW 與 W 同時到才接收（一次一筆），依 `WSTRB` 寫入對應 byte；CTRL 的 bit 8~10 只產生 1 clock 觸發脈衝；讀 EVENT 且 FIFO 不空且不在 DMA 模式時送出 `ev_pop`；`irq_pending` 由 `irq_set` 設定、寫 IRQ_STAT 清除（同時發生時新事件優先）。
-  2. use case：期待 input = 寫 `CTRL = 0x103`（ENABLE+IRQ_EN+FIFO_CLR）→ 按 BTNC → 讀 EVENT；output = 讀到 `0x9xxxxxxx`（列 1），再讀一次得到 0；`irq` 在按下後拉高。由 Linux 驅動、`zombie_bridge_devmem.py`、bare-metal 程式呼叫。
-
-#### 4.6 `shotzombie_v1_0_M00_AXI`（AXI4 主端）
-- **inputs**：`start`、`wr_addr[31:0]`、`wr_data[31:0]`；AXI `AWREADY`、`WREADY`、`BVALID`、`BRESP`
-- **outputs**：`busy`、`done`、`error`；AXI `AWADDR`、`AWVALID`、`WDATA`、`WVALID`、`WLAST`、`BREADY`…
-- **parameters**：`C_M_AXI_ADDR_WIDTH = 32`、`C_M_AXI_DATA_WIDTH = 32`；固定 `AWLEN = 0`（單拍）、`AWSIZE = 4 bytes`、`AWBURST = INCR`、`AWCACHE = 0011`
-- **method**
-  1. 演算法：FSM `IDLE → ADDR_DATA → RESP → IDLE`（見 FSM (a)）；AW 與 W 各自握手，兩者都完成才等 B 回應；`error = BRESP[1]`（SLVERR/DECERR）。讀取通道接死不用。
-  2. use case：期待 input = `start` 脈衝、`wr_addr = 0x1000_0004`、`wr_data = 0x9000_0123`；output = DDR 位址 0x1000_0004 被寫入該值，`done` 脈衝一次。由 `shotzombie_v1_0` 的 DMA glue 在 `DMA_EN = 1` 且 FIFO 不空時呼叫。
-
-#### 4.7 `shotzombie_v1_0`（IP 頂層 + DMA glue）
-- **inputs**：`btn[2:0]`、`S00_AXI`、`M00_AXI` 的回應訊號
-- **outputs**：`led[7:0]`、`irq`、`M00_AXI` 的請求訊號
-- **parameters**：`G_CLK_FREQ_HZ`、`G_DEBOUNCE_CYCLES`、AXI 位址 / 資料寬度
-- **method**
-  1. 演算法：`m_start = DMA_EN AND NOT empty AND NOT inflight AND NOT busy`，同一個 clock 從 FIFO 彈出；寫入位址 `DMA_ADDR + 4 × (wr_idx AND DMA_MASK)`；完成後 `wr_idx + 1`；`irq_set = (ev_push AND NOT DMA_EN) OR m_done`。
-  2. use case：期待 input = `DMA_MASK = 3`（4 筆 ring），連按 5 次；output = `DMA_WR_IDX = 5`，第 5 筆繞回 ring[0]。由 Vivado Block Design 實例化成 `shotzombie_0`。
-
-#### 4.8 Linux 驅動 `/dev/shotzombie`（`shotzombie.c` + `shotzombie_uapi.h`）
-- **inputs**：裝置樹節點（`reg = 0x43c00000`、`interrupts = <0 29 4>`）、ioctl 參數
-- **outputs**：`read()` 回傳 `struct shotzombie_event { lane; timestamp_ms; }` 陣列
-- **parameters**：模組參數 `use_dma`（預設 1）、`RING_ENTRIES = 256`、`QUEUE_ENTRIES = 64`
-- **method**
-  1. 演算法：
-     - `probe`：映射暫存器、確認 VERSION、清 FIFO，再配置 DMA coherent 環形緩衝區並寫入 `DMA_ADDR` / `DMA_MASK`，最後註冊中斷與 misc device。
-     - 中斷：讀 IRQ_STAT、寫 1 清除。DMA 模式讀 `DMA_WR_IDX`，把 `rd_idx..hw_idx` 的 ring 內容放進 kfifo；FIFO 模式則一直讀 EVENT 到空為止。最後喚醒等待中的 read。
-     - `read` 會阻塞，或在 `O_NONBLOCK` 時回 `-EAGAIN`；`poll` 在有事件時回 POLLIN。
-     - ioctl：`SZ_IOC_START`、`SZ_IOC_STOP`、`SZ_IOC_LOCK(ms)`、`SZ_IOC_SET_LED(v)`、`SZ_IOC_GET_STATUS`。
-  2. use case：期待 input = `ioctl(fd, SZ_IOC_START)` 後按 BTNL；output = `read()` 回傳 `{lane=0, timestamp_ms=…}`，`dmesg` 開機時印出 `ShotZombie ready ... mode AXI-master DMA`。由 `zombie_bridge` 呼叫。
-
-#### 4.9 板端橋接程式 `zombie_bridge`（C） / `zombie_bridge_devmem.py`（Python）
-- **inputs**：`/dev/shotzombie` 事件（或 `/dev/mem` 直接讀 EVENT 暫存器）；PC 送來的指令行
-- **outputs**：送給 PC 的 `HELLO`、`BTN <lane> <ms>`、`PONG`
-- **parameters**：`-p <port>`（預設 5555）、`-s`（改用 stdin/stdout = UART）；devmem 版本有 `--test <秒>`
-- **method**
-  1. 演算法：`poll()` 同時等待「裝置有事件 / 有新 TCP 連線 / PC 有指令」→ 事件轉成 `BTN` 文字行送出；指令行用 `sscanf` 解析後呼叫 ioctl（devmem 版改成直接寫暫存器）。PC 斷線時自動 STOP。
-  2. use case：期待 input = PC 送 `LOCK 500`；output = 硬體鎖 500 ms、LED7 亮。期待 input = 按 BTNR；output = PC 收到 `BTN 2 <ms>`。由開機後手動或 `start_bridge.py` 啟動。
-
-#### 4.10 PC 遊戲 `ZombieGame`（`python/shotzombie.py`）
-- **inputs**：`start(now)`、`shoot(lane, now)`、`update(now)`
-- **outputs**：`shoot()` 回傳 `'kill'`、`'miss'`、`'locked'` 或 `'ignored'`；屬性 `kills`、`misses`、`state`、`target_lane`、`time_left()`
-- **parameters**：`rows = 6`、`duration = 30.0`、`lock_time = 0.5`、`rng`（可固定亂數種子測試）
-- **method**
-  1. 演算法：`zombies[0]` 是最下面那隻；按對就 pop 並在最上面補一隻隨機列的殭屍；按錯就 `misses + 1`、`lock_until = now + 0.5`；`update()` 檢查時間到了沒有，到了就轉到 `over`。
-  2. use case：期待 input = `start(100.0)` 後 `shoot(錯的列, 101.0)` 再 `shoot(對的列, 101.3)`；output = `'miss'` 然後 `'locked'`；到 `101.51` 時再打才是 `'kill'`。由 `run()` 的主迴圈在收到鍵盤或板子事件時呼叫，`test_shotzombie.py` 也直接呼叫。
-
-#### 4.11 PC 連線 `BoardLink` / `TcpLink` / `SerialLink`
-- **inputs**：板子送來的文字行
-- **outputs**：`events` queue（列號 0..2）、`connected`、`hello`；`send(cmd)` 送出指令
-- **parameters**：`--tcp HOST:PORT` 或 `--serial COMx --baud 115200`
-- **method**
-  1. 演算法：背景執行緒連線（斷線每 1 秒重試）→ 連上就送 `START`、`LEDAUTO` → 逐行解析，`BTN` 的列號合法（0..2）才放進 queue。
-  2. use case：期待 input = `"BTN 2 100\r\nGARBAGE\nBTN 0 150\nBTN 7 1\n"`；output = queue 依序為 `[2, 0]`（無效列 7 被丟掉）。由 `run()` 建立，測試在 `test_shotzombie.Protocol`。
-
----
-
-## 四、Verification 測試報告（期待 vs. 量測）
-
-### V1：RTL + AXI 模擬（xsim 2018.3，`tb_shotzombie.vhd`）
-測試平台裡有一個 AXI4-Lite BFM（扮演 Linux 驅動）和一個 AXI4 記憶體模型（扮演 DDR / HP0）。為了縮短模擬時間，1 ms 縮成 100 個 clock，消抖縮成 10 個 clock。
-
-| # | 測試項目 | 期待 | 量測 | 結果 |
+| 位元 | 31 | 30 | 29 ~ 28 | 27 ~ 0 |
 |---|---|---|---|---|
-| 1 | VERSION 暫存器 | `0x5A0B0100` | `0x5A0B0100` | ✅ |
-| 2 | SCRATCH 讀回 | `0xDEADBEEF` | `0xDEADBEEF` | ✅ |
-| 3 | 未致能時按鈕 | FIFO 仍為空 | STATUS[4] = 1 | ✅ |
-| 4 | 致能後 LED6 | 亮 | 1 | ✅ |
-| 5 | FIFO 模式按下按鈕 | IRQ 拉高 | IRQ = 1 | ✅ |
-| 6 | FIFO 筆數 | 1 | 1 | ✅ |
-| 7 | 讀 EVENT | valid = 1、列 = 1 | 列 1 | ✅ |
-| 8 | 再讀 EVENT | 0（空） | `0x00000000` | ✅ |
-| 9 | 寫 1 清除 IRQ | IRQ = 0 | 0 | ✅ |
-| 10 | 送出 LOCK 指令 | STATUS[3] = 1 | 1 | ✅ |
-| 11 | LED7 顯示鎖定 | 亮 | 1 | ✅ |
-| 12 | 鎖定中按鈕 | 不產生事件 | FIFO 空 | ✅ |
-| 13 | LOCK_MS（3 ms）後 | 解鎖 | STATUS[3] = 0 | ✅ |
-| 14 | 解鎖後按 BTNR | 事件列 = 2 | 列 2 | ✅ |
-| 15 | DMA 模式連按 5 次 | DMA_WR_IDX = 5 | 5 | ✅ |
-| 16 | 記憶體模型收到寫入 | 5 次 | 5 次 | ✅ |
-| 17~20 | 4 筆 ring 繞回 | ring = [列1, 列1, 列2, 列0] | 相同 | ✅ |
-| 21 | DMA 完成中斷 | IRQ = 1 | 1 | ✅ |
-| 22 | DMA 模式讀 EVENT | 不彈出（讀到 0） | 0 | ✅ |
-| 23 | 時間戳 | 遞增 | ring[3] > ring[1] | ✅ |
-| 24 | LED 軟體覆寫 | LED = `0xA5` | `0xA5` | ✅ |
+| 意思 | 1 = 有資料 | 沒用到 | 哪一列（0 左、1 中、2 右） | 按下的時間（毫秒） |
 
-**結果：24 / 24 通過（`==== ALL TESTS PASSED ====`，見 `shotzombie/hw/sim/xsim.log`）**
+### 5.3 狀態機 FSM
 
-### V2：Python 單元測試（`python -m unittest test_shotzombie -v`）
+**遊戲**
 
-| 測試 | 期待 | 量測 |
-|---|---|---|
-| `test_initial_state` | 6 隻殭屍、列號 0..2、剩 30 秒 | ✅ ok |
-| `test_correct_lane_kills_bottom_zombie` | kill、第二隻往下補、總數仍 6 | ✅ ok |
-| `test_wrong_lane_locks_for_half_second` | miss，之後 0.49 s 內 locked，0.51 s 時 kill | ✅ ok |
-| `test_game_ends_after_30_seconds` | 129.9 s 未結束，130.0 s 結束，之後 ignored | ✅ ok |
-| `test_shot_after_deadline_does_not_count` | 時間到之後的射擊不算分 | ✅ ok |
-| `test_tcp_link` | 收到 `[2, 0]`（丟掉無效列）、hello = True、板子收到 START 與 LOCK 500 | ✅ ok |
+```mermaid
+stateDiagram-v2
+    state "標題畫面" as T
+    state "遊戲中（打中加分，按錯鎖 0.5 秒）" as P
+    state "結果畫面" as O
+    [*] --> T
+    T --> P: 按任一按鈕
+    P --> O: 30 秒到
+    O --> P: 等 1.5 秒後按任一按鈕
+```
 
-**結果：`Ran 6 tests ... OK`（6 / 6 通過）**
+**按鈕消抖**
 
-### V3：實作結果（Vivado 2018.3，xc7z020clg484-1，整個 Block Design）
+```mermaid
+stateDiagram-v2
+    state "穩定" as S
+    state "計時中" as C
+    [*] --> S
+    S --> C: 按鈕訊號改變
+    C --> S: 不到 20 ms 又變回去，當作雜訊
+    C --> S: 維持滿 20 ms，確認改變
+```
 
-| 項目 | 期待 | 量測 |
-|---|---|---|
-| 時序 WNS（setup） | ≥ 0 ns @ 50 MHz | **+12.956 ns** |
-| 時序 WHS（hold） | ≥ 0 ns | **+0.037 ns** |
-| 失敗路徑 | 0 | 0 / 8738 |
-| Slice LUTs | < 10 % | 2215 / 53200（**4.16 %**） |
-| Slice Registers | < 10 % | 2735 / 106400（**2.57 %**） |
-| LUT as Memory | — | 298 |
-| BRAM / DSP | 0 | 0 / 0 |
-| Bonded IOB | 11（3 按鈕 + 8 LED） | 11 |
+**按錯鎖定**
 
-### V4、V5：實機測試（EGO-XZ7）
+```mermaid
+stateDiagram-v2
+    state "可以按" as U
+    state "鎖住" as L
+    [*] --> U
+    U --> L: 收到鎖定命令
+    L --> U: 時間到
+```
 
-| # | 測試項目 | 期待 | 量測 |
-|---|---|---|---|
-| 1 | `zombie_bridge_devmem.py --test`：VERSION | `0x5A0B0100 OK` | （Demo 時填寫） |
-| 2 | SCRATCH 寫 `0x12345678` 讀回 | OK | （Demo 時填寫） |
-| 3 | TIME_MS 1 秒的增加量 | 約 1000 | （Demo 時填寫） |
-| 4 | LED 跑馬燈 | LD0→LD7 依序亮 | （Demo 時填寫） |
-| 5 | 按三顆按鈕 | 印出 `press BTNL/BTNC/BTNR t=… ms` | （Demo 時填寫） |
-| 6 | `start_bridge.py` | `bridge OK - board buttons ready` | （Demo 時填寫） |
-| 7 | 按對的列 | 畫面殭屍爆開、擊殺 +1 | （Demo 時填寫） |
-| 8 | 按錯的列 | 殭屍跳起、畫面紅框、LD7 亮 0.5 秒，期間按鈕無效 | （Demo 時填寫） |
-| 9 | 30 秒結束 | 結果畫面；LED 顯示消滅數的二進位 | （Demo 時填寫） |
-| 10 | 關閉遊戲視窗 | 橋接程式停止，console 回到 `#` | （Demo 時填寫） |
+### 5.4 流程圖
+
+```mermaid
+flowchart TD
+    A["板子開機"] --> B["把電路燒進 FPGA"]
+    B --> C["啟動橋接程式"]
+    C --> D["打開遊戲"]
+    D --> E["按任一按鈕開始"]
+    E --> F{"30 秒到了嗎？"}
+    F -->|"還沒"| G["等玩家按按鈕"]
+    G --> H{"按對了嗎？"}
+    H -->|"對"| I["殭屍消失，加一分"]
+    H -->|"錯"| J["按鈕鎖 0.5 秒"]
+    I --> F
+    J --> F
+    F -->|"到了"| K["畫面和 LED 顯示結果"]
+    K --> L{"再玩一次？"}
+    L -->|"按任一按鈕"| E2["重新開始"]
+    E2 --> F
+    L -->|"關閉視窗"| M["結束"]
+```
 
 ---
 
-## 附錄：檔案位置與建置方式
+## 6. 每個程式在做什麼 APIs
 
-| 層 | 檔案 |
+### FPGA 電路（VHDL）
+
+**`btn_debounce`：讓按一下只算一次**
+
+| 項目 | 內容 |
 |---|---|
-| RTL | [`btn_debounce.vhd`](shotzombie/hw/hdl/btn_debounce.vhd)、[`lockout_timer.vhd`](shotzombie/hw/hdl/lockout_timer.vhd)、[`event_fifo.vhd`](shotzombie/hw/hdl/event_fifo.vhd)、[`game_core.vhd`](shotzombie/hw/hdl/game_core.vhd) |
-| AXI 從端 | [`shotzombie_v1_0_S00_AXI.vhd`](shotzombie/hw/hdl/shotzombie_v1_0_S00_AXI.vhd) |
-| AXI 主端 | [`shotzombie_v1_0_M00_AXI.vhd`](shotzombie/hw/hdl/shotzombie_v1_0_M00_AXI.vhd) |
-| IP 頂層 | [`shotzombie_v1_0.vhd`](shotzombie/hw/hdl/shotzombie_v1_0.vhd) |
-| 測試平台 | [`tb_shotzombie.vhd`](shotzombie/hw/sim/tb_shotzombie.vhd) |
-| 腳位 | [`shotzombie.xdc`](shotzombie/hw/constraints/shotzombie.xdc) |
-| Vivado 腳本（Block Design） | [`build_hw.tcl`](shotzombie/hw/scripts/build_hw.tcl)、[`package_ip.tcl`](shotzombie/hw/scripts/package_ip.tcl)、[`ps7_config.tcl`](shotzombie/hw/scripts/ps7_config.tcl) |
-| Linux 驅動 | [`shotzombie.c`](shotzombie/sw/linux/driver/shotzombie.c)、[`shotzombie_uapi.h`](shotzombie/sw/linux/driver/shotzombie_uapi.h)、[`system-user.dtsi`](shotzombie/sw/linux/driver/system-user.dtsi) |
-| 板端橋接 | [`zombie_bridge.c`](shotzombie/sw/linux/app/zombie_bridge.c)、[`zombie_bridge_devmem.py`](shotzombie/sw/linux/app/zombie_bridge_devmem.py) |
-| Bare-metal 測試 | [`zombie_bridge_bm.c`](shotzombie/sw/baremetal/src/zombie_bridge_bm.c) |
-| PC 遊戲 | [`shotzombie.py`](python/shotzombie.py)、[`test_shotzombie.py`](python/test_shotzombie.py) |
+| 輸入 | 按鈕的原始訊號 |
+| 輸出 | 按鈕有沒有被按住、「剛按下」的一次通知 |
+| 設定 | 消抖時間 20 ms |
+| 做法 | 訊號要連續穩定 20 ms 才算數，按下的瞬間只通知一次 |
+| 例子 | 按住 1 秒，也只會通知一次 |
+
+**`lockout_timer`：按錯時鎖住按鈕**
+
+| 項目 | 內容 |
+|---|---|
+| 輸入 | 鎖定命令、要鎖幾毫秒 |
+| 輸出 | 現在有沒有鎖住 |
+| 設定 | 預設 500 ms |
+| 做法 | 收到命令後開始倒數，每 1 ms 減 1，減到 0 就解鎖 |
+| 例子 | 收到 500，按鈕鎖 0.5 秒 |
+
+**`event_fifo`：讓資料排隊**
+
+| 項目 | 內容 |
+|---|---|
+| 輸入 | 一筆按鈕資料 |
+| 輸出 | 最早放進來的那一筆 |
+| 設定 | 最多放 16 筆 |
+| 做法 | 先進先出，滿了就不再收新的 |
+| 例子 | 依序按左、中、右，讀出來也是左、中、右 |
+
+**`game_core`：把上面三個組合起來**
+
+| 項目 | 內容 |
+|---|---|
+| 輸入 | 三顆按鈕、Linux 給的控制訊號 |
+| 輸出 | 按鈕資料、8 顆 LED |
+| 設定 | 時脈 50 MHz |
+| 做法 | 按鈕可用而且沒鎖住時，把列號和時間包成一筆資料放進 FIFO |
+| 例子 | 按 BTNR，FIFO 就多一筆「右列 + 時間」 |
+
+**`S00_AXI`：FPGA 和 Linux 溝通的窗口**
+
+| 項目 | 內容 |
+|---|---|
+| 輸入 | Linux 的讀寫要求 |
+| 輸出 | 按鈕資料、狀態、控制訊號 |
+| 設定 | 12 個暫存器，起始位址 `0x43C00000` |
+| 做法 | Linux 讀寫某個位址，就等於讀寫 FPGA 裡對應的暫存器 |
+| 例子 | 讀 `0x43C00008` 會拿走一筆按鈕資料，沒資料時讀到 0 |
+
+Demo 會用到的暫存器：
+
+| 位址 | 名稱 | 用途 |
+|---|---|---|
+| +0x00 | CTRL | 開啟按鈕、清空 FIFO、觸發鎖定 |
+| +0x08 | EVENT | 讀一筆按鈕資料 |
+| +0x10 | LOCK_MS | 要鎖幾毫秒 |
+| +0x20 | LED | 控制 LED |
+| +0x28 | VERSION | 確認電路有沒有燒對，正確是 `0x5A0B0100` |
+
+另外還有 `M00_AXI`，它可以讓 FPGA 自己把資料寫進記憶體（DMA）。這個只在模擬中測過，Demo 沒有用到。
+
+### 板子上的程式
+
+**`zombie_bridge_devmem.py`：FPGA 和電腦之間的翻譯**
+
+| 項目 | 內容 |
+|---|---|
+| 輸入 | FPGA 的按鈕資料、電腦送來的命令 |
+| 輸出 | 給電腦的文字、寫進 FPGA 的命令 |
+| 設定 | `-s` 開始橋接，`--test` 測試板子 |
+| 做法 | 大約每 2 ms 檢查一次，有新的按鈕資料就傳給電腦，有命令就寫進 FPGA |
+| 例子 | 按 BTNR，電腦收到 `BTN 2 <毫秒>` |
+
+板子和電腦之間傳的文字：
+
+| 方向 | 文字 | 意思 |
+|---|---|---|
+| 板子 → 電腦 | `HELLO SHOTZOMBIE 1` | 橋接程式準備好了 |
+| 板子 → 電腦 | `BTN <列> <毫秒>` | 有人按按鈕 |
+| 板子 → 電腦 | `PONG` | 回覆 `PING` |
+| 電腦 → 板子 | `START` / `STOP` | 開啟 / 關閉按鈕 |
+| 電腦 → 板子 | `LOCK <毫秒>` | 按錯了，鎖住按鈕 |
+| 電腦 → 板子 | `LED <數字>` / `LEDAUTO` | LED 顯示分數 / 恢復平常的顯示 |
+| 電腦 → 板子 | `PING` | 測試有沒有連上 |
+
+### 電腦上的程式
+
+**`shotzombie.py`：遊戲本體**
+
+| 部分 | 輸入 | 輸出 | 做法 |
+|---|---|---|---|
+| `ZombieGame`（規則） | 按了哪一列、現在時間 | `kill` 打中、`miss` 按錯、`locked` 鎖住中、`ignored` 不算 | 比對按的列和最下面殭屍的列 |
+| `SerialLink`（連線） | 板子送來的文字 | 按了哪一列 | 在背景一直收資料，斷線會自動重連 |
+| `run()`（畫面） | 遊戲狀態 | 畫面和音效 | 用 pygame 每秒畫 60 次 |
+
+- **設定**：`--serial COM5` 指定用哪個 COM port，`--time 30` 指定一局幾秒。
+- **例子**：最下面的殭屍在左邊，按 BTNL 得到 `kill`，按 BTNC 得到 `miss`。
+
+---
+
+## 7. 測試結果 Verification
+
+### 7.1 FPGA 電路模擬：24 項全部通過
+
+用 Vivado 的模擬器 xsim 測試，測試程式是 `tb_shotzombie.vhd`。
+
+| 測什麼 | 期待 | 結果 |
+|---|---|---|
+| 讀寫暫存器 | 寫什麼就讀到什麼 | ✅ |
+| 還沒開啟時按按鈕 | 沒有反應 | ✅ |
+| 按一下中間按鈕 | FIFO 剛好多一筆，列號是 1 | ✅ |
+| 資料讀完後再讀 | 讀到 0 | ✅ |
+| 鎖定中按按鈕 | 沒有反應，LD7 亮 | ✅ |
+| 鎖定時間到 | 按鈕恢復正常 | ✅ |
+| 中斷 | 有資料時發出，清除後消失 | ✅ |
+| DMA 連續寫 5 筆（空間只有 4 格） | 收到 5 筆，第 5 筆繞回第 1 格 | ✅ |
+| 用軟體控制 LED | LED 顯示指定的值 | ✅ |
+
+### 7.2 遊戲程式測試：6 項全部通過
+
+```powershell
+python -m unittest discover -s python -p "test_*.py"
+```
+
+| 測什麼 | 期待 | 結果 |
+|---|---|---|
+| 剛開始 | 6 隻殭屍，剩 30 秒 | ✅ |
+| 按對 | 加一分，殭屍往下補 | ✅ |
+| 按錯 | 鎖 0.5 秒，之後可以再打 | ✅ |
+| 30 秒到 | 遊戲結束 | ✅ |
+| 時間到之後才按 | 不算分 | ✅ |
+| 和板子連線（用模擬的板子） | 收送的文字正確，錯誤的資料會丟掉 | ✅ |
+
+### 7.3 電路實作結果
+
+| 項目 | 期待 | 結果 |
+|---|---|---|
+| 時序（WNS） | 大於或等於 0 | +12.956 ns，50 MHz 跑得動 |
+| 邏輯用量（LUT） | 低於 10% | 4.16% |
+| 暫存器用量 | 低於 10% | 2.57% |
+
+### 7.4 實際接板子測試
+
+| 測什麼 | 期待 | 結果 |
+|---|---|---|
+| 啟動橋接程式 | 出現 `bridge OK - board buttons ready` | （Demo 時填寫） |
+| 按三顆按鈕 | 左、中、右都對應正確 | （Demo 時填寫） |
+| 打中 | 殭屍消失，擊殺加 1 | （Demo 時填寫） |
+| 按錯 | 殭屍跳起來，LD7 亮 0.5 秒 | （Demo 時填寫） |
+| 30 秒到 | 畫面顯示結果，LED 用二進位顯示打了幾隻 | （Demo 時填寫） |
+
+---
+
+## 8. 檔案在哪裡
+
+| 內容 | 位置 |
+|---|---|
 | 一鍵啟動 | [`start_shotzombie.bat`](start_shotzombie.bat) |
-| 詳解 PDF | [`docs/ShotZombie_詳解.pdf`](docs/ShotZombie_詳解.pdf) |
+| 電腦遊戲 | [`python/shotzombie.py`](python/shotzombie.py) |
+| 遊戲測試 | [`python/test_shotzombie.py`](python/test_shotzombie.py) |
+| FPGA 電路 | [`shotzombie/hw/hdl/`](shotzombie/hw/hdl) |
+| 電路模擬 | [`shotzombie/hw/sim/tb_shotzombie.vhd`](shotzombie/hw/sim/tb_shotzombie.vhd) |
+| 腳位設定 | [`shotzombie/hw/constraints/shotzombie.xdc`](shotzombie/hw/constraints/shotzombie.xdc) |
+| 板子上的橋接程式 | [`shotzombie/sw/linux/app/zombie_bridge_devmem.py`](shotzombie/sw/linux/app/zombie_bridge_devmem.py) |
+| Linux 驅動（Demo 沒用到） | [`shotzombie/sw/linux/driver/`](shotzombie/sw/linux/driver) |
 
-建置與執行的詳細步驟見 [`shotzombie/README.md`](shotzombie/README.md)。簡要流程：
+想看更多細節：
 
-1. RTL 模擬：`shotzombie\hw\sim\run_sim.bat` → `ALL TESTS PASSED`
-2. IP 封裝 + bitstream：`shotzombie\hw\scripts\build_all.bat`
-3. （選用）PetaLinux：`./sw/linux/petalinux_build.sh hw/out/shotzombie.hdf`
-4. Demo：板子開機並登入 root 後關掉 PuTTY → 執行 `start_shotzombie.bat`
-5. 不接板子：`python python/shotzombie.py`（A/S/D 或 ←↓→）
-
-舊題目（音樂節奏遊戲）的文件保留在 [`README_rhythm_game.md`](README_rhythm_game.md)。
+- [技術文件（詳細版）](docs/技術文件_詳細版.md)：完整的暫存器表、腳位、每個模組的訊號
+- [詳解 PDF](docs/ShotZombie_詳解.pdf)：逐段講解重要程式
+- [建置說明](shotzombie/README.md)：怎麼重新產生電路和 Linux 映像檔
