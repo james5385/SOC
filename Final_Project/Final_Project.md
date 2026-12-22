@@ -1,4 +1,4 @@
-# ShotZombie：在 FPGA 上掛載 Linux 的打殭屍小遊戲
+# ShotZombie：在 FPGA 上掛載 Linux 的打殭屍小遊戲BANG
 
 > 參考手機小遊戲「打殭屍」的玩法，用 EGO-XZ7（Zynq-7020）的三顆實體按鈕當槍。
 > PL 用 RTL 做按鈕偵測與時間戳記，透過 **AXI4-Lite 從端 / AXI4 主端 / 中斷** 交給 PS 上的 **Linux**，
