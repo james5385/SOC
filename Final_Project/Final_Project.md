@@ -429,8 +429,3 @@ python -m unittest discover -s python -p "test_*.py"
 | 板子上的橋接程式 | [`shotzombie/sw/linux/app/zombie_bridge_devmem.py`](shotzombie/sw/linux/app/zombie_bridge_devmem.py) |
 | Linux 驅動（Demo 沒用到） | [`shotzombie/sw/linux/driver/`](shotzombie/sw/linux/driver) |
 
-想看更多細節：
-
-- [技術文件（詳細版）](docs/技術文件_詳細版.md)：完整的暫存器表、腳位、每個模組的訊號
-- [詳解 PDF](docs/ShotZombie_詳解.pdf)：逐段講解重要程式
-- [建置說明](shotzombie/README.md)：怎麼重新產生電路和 Linux 映像檔
