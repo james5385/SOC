@@ -28,10 +28,6 @@
 
 ## 1. 怎麼玩
 
-| 標題畫面 | 打中 | 按錯 | 時間到 |
-|---|---|---|---|
-| ![標題畫面](docs/images/game_title.png) | ![打中](docs/images/game_kill.png) | ![按錯](docs/images/game_miss.png) | ![時間到](docs/images/game_over.png) |
-
 1. 殭屍排成左、中、右三列，**只能打最下面那一隻**。
 2. 牠在哪一列，就按哪一顆按鈕：
 
