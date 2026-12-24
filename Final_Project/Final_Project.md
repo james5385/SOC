@@ -32,10 +32,6 @@
 - **按錯**：殭屍跳起 0.5 秒，這段時間按鈕失效。PC 遊戲端和 FPGA 硬體會**同時**鎖住。
 - 限時 **30 秒**。結束時畫面顯示消滅數、失誤數與命中率，板子的 LED 也會用**二進位**顯示消滅數。
 
-| 標題畫面 | 擊殺 | 按錯（鎖定 0.5 秒） | 時間到 |
-|---|---|---|---|
-| ![title](docs/images/game_title.png) | ![kill](docs/images/game_kill.png) | ![miss](docs/images/game_miss.png) | ![over](docs/images/game_over.png) |
-
 | 顯示在哪裡 | 顯示什麼 |
 |---|---|
 | PC 的 pygame 視窗 | 殭屍、準心、子彈軌跡、爆血粒子、倒數時間條、擊殺/失誤數、按鈕是否鎖定、連線狀態 |
@@ -578,8 +574,6 @@ flowchart LR
 | PC 遊戲 | [`shotzombie.py`](python/shotzombie.py)、[`test_shotzombie.py`](python/test_shotzombie.py) |
 | 一鍵啟動 | [`start_shotzombie.bat`](start_shotzombie.bat) |
 | 詳解 PDF | [`docs/ShotZombie_詳解.pdf`](docs/ShotZombie_詳解.pdf) |
-
-建置與執行的詳細步驟見 [`shotzombie/README.md`](shotzombie/README.md)。簡要流程：
 
 1. RTL 模擬：`shotzombie\hw\sim\run_sim.bat` → `ALL TESTS PASSED`
 2. IP 封裝 + bitstream：`shotzombie\hw\scripts\build_all.bat`
