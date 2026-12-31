@@ -237,6 +237,8 @@ flowchart TD
 
 ## 5. 系統分析 Breakdown
 
+### 5.1 系統拆解
+
 設計完成後，把整個系統由上往下拆成三個子系統，每個子系統再拆成幾個部分：
 
 ```mermaid
@@ -244,18 +246,29 @@ flowchart TD
     S["ShotZombie 系統"] --> A["FPGA 電路"]
     S --> B["板子上的 Linux"]
     S --> C["電腦"]
-    A --> A1["讀按鈕<br/>btn_debounce、game_core"]
+    A --> A1["按鈕消抖<br/>btn_debounce"]
     A --> A2["鎖按鈕<br/>lockout_timer"]
     A --> A3["暫存資料<br/>event_fifo"]
-    A --> A4["和 Linux 溝通<br/>S00_AXI"]
-    A --> A5["控制 LED<br/>game_core"]
+    A --> A4["打包按鈕資料、控制 LED<br/>game_core"]
+    A --> A5["和 Linux 溝通<br/>S00_AXI"]
     B --> B1["轉送按鈕資料和命令<br/>zombie_bridge_devmem.py"]
     C --> C1["連線<br/>SerialLink"]
     C --> C2["遊戲規則<br/>ZombieGame"]
     C --> C3["畫面和音效<br/>run()"]
 ```
 
-**每個子系統負責什麼**
+最下層共有 9 個部分，每個部分在第 6 節都有對應的 API 說明：
+
+| 子系統 | 數量 | 對應第 6 節的 API |
+|---|---|---|
+| FPGA 電路 | 5 | `btn_debounce`、`lockout_timer`、`event_fifo`、`game_core`、`S00_AXI` |
+| 板子上的 Linux | 1 | `zombie_bridge_devmem.py` |
+| 電腦 | 3 | `SerialLink`、`ZombieGame`、`run()` |
+| **合計** | **9** | |
+
+另外的 `M00_AXI`（DMA）只在模擬中測過，Demo 沒有用到，所以沒有列入。
+
+### 5.2 每個子系統負責什麼
 
 | 子系統 | 負責什麼 | 收到什麼 | 交出什麼 |
 |---|---|---|---|
@@ -263,7 +276,9 @@ flowchart TD
 | 板子上的 Linux | 在 FPGA 和電腦之間轉送資料 | FPGA 的按鈕資料、電腦的命令 | 給電腦的文字、給 FPGA 的命令 |
 | 電腦 | 判斷有沒有打中、計分、倒數、顯示畫面 | 板子送來的文字 | 遊戲畫面、音效、給板子的命令 |
 
-**每個功能由誰完成**（功能編號見第 3 節）
+### 5.3 每個功能由誰完成
+
+功能編號見第 3 節。
 
 | 功能 | FPGA 電路 | 板子上的 Linux | 電腦 |
 |---|---|---|---|
@@ -273,6 +288,41 @@ flowchart TD
 | F4 按錯鎖 0.5 秒 | 鎖住按鈕 | 把鎖定命令寫進 FPGA | 判斷按錯、送出鎖定命令，遊戲也一起鎖 |
 | F5 畫面、音效、計分、倒數 | — | — | 全部在電腦完成 |
 | F6 LED 顯示打了幾隻 | 點亮 LED | 把分數寫進 FPGA | 送出分數 |
+
+### 5.4 各部分之間怎麼溝通
+
+這 9 個部分透過四種介面互相溝通：
+
+| 介面 | 誰提供 | 誰使用 | 例子 |
+|---|---|---|---|
+| VHDL 模組的輸入/輸出 | `btn_debounce`、`lockout_timer`、`event_fifo`、`game_core` | `game_core`、`S00_AXI` | 按鈕「剛按下」的通知 |
+| AXI 暫存器 | `S00_AXI` | `zombie_bridge_devmem.py` | 讀 `0x43C00008` 拿一筆按鈕資料 |
+| UART 文字命令 | `zombie_bridge_devmem.py` | `SerialLink` | `BTN 1 123456`、`LOCK 500` |
+| Python 類別 | `ZombieGame`、`SerialLink` | `run()` | 傳入按了哪一列，得到 `kill` 或 `miss` |
+
+其中 AXI 暫存器和 UART 文字命令負責連接三個子系統：
+
+```mermaid
+flowchart LR
+    F["FPGA 電路<br/>VHDL"] <-->|"AXI 暫存器"| L["橋接程式<br/>Linux"]
+    L <-->|"UART 文字命令"| P["電腦遊戲<br/>Python"]
+```
+
+橋接程式負責翻譯，把其中一種介面轉成另一種。
+
+**電腦 → FPGA**
+
+| 電腦送的文字 | 橋接程式操作的暫存器 | FPGA 的反應 |
+|---|---|---|
+| `START` / `STOP` | `CTRL`（+0x00） | 開啟 / 關閉按鈕 |
+| `LOCK 500` | `LOCK_MS`（+0x10）填 500，再用 `CTRL` 觸發 | `lockout_timer` 開始倒數 |
+| `LED 12` | `LED`（+0x20） | LED 顯示 12 的二進位 |
+
+**FPGA → 電腦**
+
+| FPGA 的資料 | 橋接程式操作的暫存器 | 電腦收到的文字 |
+|---|---|---|
+| 一筆按鈕資料（列號和時間） | 讀 `EVENT`（+0x08） | `BTN <列> <毫秒>` |
 
 ---
 
