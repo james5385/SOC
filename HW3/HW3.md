@@ -77,3 +77,6 @@ ls -la /mntE.md           # 附上開機流程說明、PuTTY 驗證截圖 (若�
 
 ```
 <img width="810" height="1028" alt="image" src="https://github.com/user-attachments/assets/8f0c10e9-5f4e-4787-8df5-41da81a3e147" />
+
+###Demo 影片
+https://youtu.be/KTHgVGPLSAs?si=-umAaIGIeY3-EyNO
