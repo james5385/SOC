@@ -68,7 +68,7 @@ pip install -r python/requirements.txt
 .\start_shotzombie.bat COM5
 ```
 
-這個檔案會自動做三件事：
+這個檔案（[`start_shotzombie.bat`](start_shotzombie.bat)）會自動做三件事：
 
 1. 把電路燒進 FPGA
 2. 啟動板子上的橋接程式
@@ -257,13 +257,13 @@ flowchart TD
     C --> C3["畫面和音效<br/>run()"]
 ```
 
-最下層共有 9 個部分，每個部分在第 6 節都有對應的 API 說明：
+最下層共有 9 個部分，每個部分在第 6 節都有對應的 API 說明。點程式名稱可以直接看原始碼：
 
 | 子系統 | 數量 | 對應第 6 節的 API |
 |---|---|---|
-| FPGA 電路 | 5 | `btn_debounce`、`lockout_timer`、`event_fifo`、`game_core`、`S00_AXI` |
-| 板子上的 Linux | 1 | `zombie_bridge_devmem.py` |
-| 電腦 | 3 | `SerialLink`、`ZombieGame`、`run()` |
+| FPGA 電路 | 5 | [`btn_debounce`](shotzombie/hw/hdl/btn_debounce.vhd#L10)、[`lockout_timer`](shotzombie/hw/hdl/lockout_timer.vhd#L10)、[`event_fifo`](shotzombie/hw/hdl/event_fifo.vhd#L9)、[`game_core`](shotzombie/hw/hdl/game_core.vhd#L22)、[`S00_AXI`](shotzombie/hw/hdl/shotzombie_v1_0_S00_AXI.vhd#L26) |
+| 板子上的 Linux | 1 | [`zombie_bridge_devmem.py`](shotzombie/sw/linux/app/zombie_bridge_devmem.py#L95) |
+| 電腦 | 3 | [`SerialLink`](python/shotzombie.py#L184)、[`ZombieGame`](python/shotzombie.py#L33)、[`run()`](python/shotzombie.py#L232) |
 | **合計** | **9** | |
 
 ### 5.2 每個子系統負責什麼
@@ -326,7 +326,7 @@ flowchart LR
 
 ## 6. 每個程式在做什麼 APIs
 
-以下 9 個 API 和第 5 節拆出的 9 個部分一一對應，它們之間怎麼溝通見 5.4 節。
+以下 9 個 API 和第 5 節拆出的 9 個部分一一對應，它們之間怎麼溝通見 5.4 節。每張表的「程式位置」可以點進去看原始碼。
 
 ### 6.1 FPGA 電路
 
@@ -341,6 +341,7 @@ flowchart LR
 | 設定 | 消抖時間 20 ms |
 | 做法 | 訊號要連續穩定 20 ms 才算數，按下的瞬間只通知一次 |
 | 例子 | 按住 1 秒，也只會通知一次 |
+| 程式位置 | [輸入和輸出](shotzombie/hw/hdl/btn_debounce.vhd#L10-L22)、[計時 20 ms](shotzombie/hw/hdl/btn_debounce.vhd#L47-L54)、[只通知一次](shotzombie/hw/hdl/btn_debounce.vhd#L60) |
 
 **`lockout_timer`：鎖按鈕**
 
@@ -351,6 +352,7 @@ flowchart LR
 | 設定 | 預設 500 ms |
 | 做法 | 收到命令後開始倒數，每 1 ms 減 1，減到 0 就解鎖 |
 | 例子 | 收到 500，按鈕鎖 0.5 秒 |
+| 程式位置 | [輸入和輸出](shotzombie/hw/hdl/lockout_timer.vhd#L10-L19)、[倒數](shotzombie/hw/hdl/lockout_timer.vhd#L29-L32)、[有沒有鎖住](shotzombie/hw/hdl/lockout_timer.vhd#L37) |
 
 **`event_fifo`：暫存資料**
 
@@ -361,6 +363,7 @@ flowchart LR
 | 設定 | 最多放 16 筆 |
 | 做法 | 先進先出，滿了就不再收新的 |
 | 例子 | 依序按左、中、右，讀出來也是左、中、右 |
+| 程式位置 | [輸入和輸出](shotzombie/hw/hdl/event_fifo.vhd#L9-L25)、[滿了就不收](shotzombie/hw/hdl/event_fifo.vhd#L37-L40)、[放入和取出](shotzombie/hw/hdl/event_fifo.vhd#L50-L61) |
 
 **`game_core`：打包按鈕資料、控制 LED**
 
@@ -371,6 +374,7 @@ flowchart LR
 | 設定 | 時脈 50 MHz |
 | 做法 | 把上面三個模組組合起來。按鈕可用而且沒鎖住時，把列號和時間包成一筆資料放進 FIFO；同時控制 8 顆 LED 顯示按鈕、連線、鎖定狀態或分數 |
 | 例子 | 按 BTNR，FIFO 就多一筆「右列 + 時間」 |
+| 程式位置 | [輸入和輸出](shotzombie/hw/hdl/game_core.vhd#L22-L52)、[毫秒計時](shotzombie/hw/hdl/game_core.vhd#L79-L97)、[打包資料](shotzombie/hw/hdl/game_core.vhd#L106-L110)、[控制 LED](shotzombie/hw/hdl/game_core.vhd#L137-L138) |
 
 **`S00_AXI`：和 Linux 溝通**
 
@@ -381,18 +385,19 @@ flowchart LR
 | 設定 | 12 個暫存器，起始位址 `0x43C00000` |
 | 做法 | Linux 讀寫某個位址，就等於讀寫 FPGA 裡對應的暫存器 |
 | 例子 | 讀 `0x43C00008` 會拿走一筆按鈕資料，沒資料時讀到 0 |
+| 程式位置 | [12 個暫存器的說明](shotzombie/hw/hdl/shotzombie_v1_0_S00_AXI.vhd#L4-L20)、[輸入和輸出](shotzombie/hw/hdl/shotzombie_v1_0_S00_AXI.vhd#L26-L82)、[寫入暫存器](shotzombie/hw/hdl/shotzombie_v1_0_S00_AXI.vhd#L184-L214)、[讀取暫存器](shotzombie/hw/hdl/shotzombie_v1_0_S00_AXI.vhd#L255-L293) |
 
 Demo 會用到的暫存器：
 
-| 位址 | 名稱 | 用途 |
-|---|---|---|
-| +0x00 | CTRL | 開啟按鈕、清空 FIFO、觸發鎖定 |
-| +0x08 | EVENT | 讀一筆按鈕資料 |
-| +0x10 | LOCK_MS | 要鎖幾毫秒 |
-| +0x20 | LED | 控制 LED |
-| +0x28 | VERSION | 確認電路有沒有燒對，正確是 `0x5A0B0100` |
+| 位址 | 名稱 | 用途 | 程式位置 |
+|---|---|---|---|
+| +0x00 | CTRL | 開啟按鈕、清空 FIFO、觸發鎖定 | [第 185 行](shotzombie/hw/hdl/shotzombie_v1_0_S00_AXI.vhd#L185-L193) |
+| +0x08 | EVENT | 讀一筆按鈕資料 | [第 267 行](shotzombie/hw/hdl/shotzombie_v1_0_S00_AXI.vhd#L267-L272) |
+| +0x10 | LOCK_MS | 要鎖幾毫秒 | [第 198 行](shotzombie/hw/hdl/shotzombie_v1_0_S00_AXI.vhd#L198-L200) |
+| +0x20 | LED | 控制 LED | [第 207 行](shotzombie/hw/hdl/shotzombie_v1_0_S00_AXI.vhd#L207-L209) |
+| +0x28 | VERSION | 確認電路有沒有燒對，正確是 `0x5A0B0100` | [第 287 行](shotzombie/hw/hdl/shotzombie_v1_0_S00_AXI.vhd#L287-L288) |
 
-> **不列入 9 個 API**：另外還有 `M00_AXI`，它可以讓 FPGA 自己把資料寫進記憶體（DMA）。這個只在模擬中測過，Demo 沒有用到。
+> **不列入 9 個 API**：另外還有 [`M00_AXI`](shotzombie/hw/hdl/shotzombie_v1_0_M00_AXI.vhd#L17)，它可以讓 FPGA 自己把資料寫進記憶體（DMA）。這個只在模擬中測過，Demo 沒有用到。
 
 ### 6.2 板子上的 Linux
 
@@ -407,22 +412,23 @@ Demo 會用到的暫存器：
 | 設定 | `-s` 開始橋接，`--test` 測試板子 |
 | 做法 | 大約每 2 ms 檢查一次，有新的按鈕資料就傳給電腦，有命令就寫進 FPGA |
 | 例子 | 按 BTNR，電腦收到 `BTN 2 <毫秒>` |
+| 程式位置 | [橋接主程式](shotzombie/sw/linux/app/zombie_bridge_devmem.py#L95-L160)、[命令轉成暫存器](shotzombie/sw/linux/app/zombie_bridge_devmem.py#L104-L127)、[測試板子](shotzombie/sw/linux/app/zombie_bridge_devmem.py#L65-L92)、[設定時脈 50 MHz](shotzombie/sw/linux/app/zombie_bridge_devmem.py#L41-L50) |
 
 板子和電腦之間傳的文字：
 
-| 方向 | 文字 | 意思 |
-|---|---|---|
-| 板子 → 電腦 | `HELLO SHOTZOMBIE 1` | 橋接程式準備好了 |
-| 板子 → 電腦 | `BTN <列> <毫秒>` | 有人按按鈕 |
-| 板子 → 電腦 | `PONG` | 回覆 `PING` |
-| 電腦 → 板子 | `START` / `STOP` | 開啟 / 關閉按鈕 |
-| 電腦 → 板子 | `LOCK <毫秒>` | 按錯了，鎖住按鈕 |
-| 電腦 → 板子 | `LED <數字>` / `LEDAUTO` | LED 顯示分數 / 恢復平常的顯示 |
-| 電腦 → 板子 | `PING` | 測試有沒有連上 |
+| 方向 | 文字 | 意思 | 程式位置 |
+|---|---|---|---|
+| 板子 → 電腦 | `HELLO SHOTZOMBIE 1` | 橋接程式準備好了 | [第 135 行](shotzombie/sw/linux/app/zombie_bridge_devmem.py#L135) |
+| 板子 → 電腦 | `BTN <列> <毫秒>` | 有人按按鈕 | [第 152 行](shotzombie/sw/linux/app/zombie_bridge_devmem.py#L152-L155) |
+| 板子 → 電腦 | `PONG` | 回覆 `PING` | [第 124 行](shotzombie/sw/linux/app/zombie_bridge_devmem.py#L124) |
+| 電腦 → 板子 | `START` / `STOP` | 開啟 / 關閉按鈕 | [第 109 行](shotzombie/sw/linux/app/zombie_bridge_devmem.py#L109-L115) |
+| 電腦 → 板子 | `LOCK <毫秒>` | 按錯了，鎖住按鈕 | [第 116 行](shotzombie/sw/linux/app/zombie_bridge_devmem.py#L116-L118) |
+| 電腦 → 板子 | `LED <數字>` / `LEDAUTO` | LED 顯示分數 / 恢復平常的顯示 | [第 119 行](shotzombie/sw/linux/app/zombie_bridge_devmem.py#L119-L122) |
+| 電腦 → 板子 | `PING` | 測試有沒有連上 | [第 123 行](shotzombie/sw/linux/app/zombie_bridge_devmem.py#L123-L124) |
 
 ### 6.3 電腦
 
-用 Python 撰寫，共 3 個，都在 `shotzombie.py` 裡。
+用 Python 撰寫，共 3 個，都在 [`shotzombie.py`](python/shotzombie.py) 裡。
 
 **`SerialLink`：連線**
 
@@ -433,6 +439,7 @@ Demo 會用到的暫存器：
 | 設定 | `--serial COM5` 指定用哪個 COM port |
 | 做法 | 在背景一直收資料，斷線會自動重連 |
 | 例子 | 收到 `BTN 1 123456`，得到「中間列」 |
+| 程式位置 | [整個類別](python/shotzombie.py#L184-L228)、[背景收資料](python/shotzombie.py#L194-L216)、[解析 `BTN`](python/shotzombie.py#L112-L121)、[送出命令](python/shotzombie.py#L218-L224) |
 
 **`ZombieGame`：遊戲規則**
 
@@ -443,6 +450,7 @@ Demo 會用到的暫存器：
 | 設定 | `--time 30` 指定一局幾秒 |
 | 做法 | 比對按的列和最下面殭屍的列 |
 | 例子 | 最下面的殭屍在左邊，按 BTNL 得到 `kill`，按 BTNC 得到 `miss` |
+| 程式位置 | [整個類別](python/shotzombie.py#L33-L94)、[判斷打中或按錯](python/shotzombie.py#L79-L94)、[30 秒到](python/shotzombie.py#L73-L77) |
 
 **`run()`：畫面和音效**
 
@@ -453,6 +461,7 @@ Demo 會用到的暫存器：
 | 設定 | 每秒 60 張 |
 | 做法 | 用 pygame 依遊戲狀態重畫畫面、播放音效 |
 | 例子 | 打中時，殭屍從畫面上消失 |
+| 程式位置 | [函式開頭](python/shotzombie.py#L232)、[收到按鈕後的處理](python/shotzombie.py#L355-L379)、[每秒 60 張](python/shotzombie.py#L382)、[送出分數給 LED](python/shotzombie.py#L394-L398) |
 
 ---
 
@@ -460,7 +469,7 @@ Demo 會用到的暫存器：
 
 ### 7.1 FPGA 電路模擬：24 項全部通過
 
-用 Vivado 的模擬器 xsim 測試，測試程式是 `tb_shotzombie.vhd`。
+用 Vivado 的模擬器 xsim 測試，測試程式是 [`tb_shotzombie.vhd`](shotzombie/hw/sim/tb_shotzombie.vhd)。
 
 | 測什麼 | 期待 | 結果 |
 |---|---|---|
@@ -475,6 +484,8 @@ Demo 會用到的暫存器：
 | 用軟體控制 LED | LED 顯示指定的值 | ✅ |
 
 ### 7.2 遊戲程式測試：6 項全部通過
+
+測試程式是 [`test_shotzombie.py`](python/test_shotzombie.py)。
 
 ```powershell
 python -m unittest discover -s python -p "test_*.py"
@@ -521,4 +532,3 @@ python -m unittest discover -s python -p "test_*.py"
 | 腳位設定 | [`shotzombie/hw/constraints/shotzombie.xdc`](shotzombie/hw/constraints/shotzombie.xdc) |
 | 板子上的橋接程式 | [`shotzombie/sw/linux/app/zombie_bridge_devmem.py`](shotzombie/sw/linux/app/zombie_bridge_devmem.py) |
 | Linux 驅動（Demo 沒用到） | [`shotzombie/sw/linux/driver/`](shotzombie/sw/linux/driver) |
-

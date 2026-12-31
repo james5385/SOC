@@ -1,0 +1,78 @@
+#-----------------------------------------------------------
+# xsim v2018.3 (64-bit)
+# SW Build 2405991 on Thu Dec  6 23:38:27 MST 2018
+# IP Build 2404404 on Fri Dec  7 01:43:56 MST 2018
+# Start of session at: Thu Dec 17 14:40:33 2026
+# Process ID: 8028
+# Current directory: C:/Users/user/Desktop/final_project/shotzombie/hw/sim
+# Command line: xsim.exe -mode tcl -source {xsim.dir/tb_sim/xsim_script.tcl}
+# Log file: C:/Users/user/Desktop/final_project/shotzombie/hw/sim/xsim.log
+# Journal file: C:/Users/user/Desktop/final_project/shotzombie/hw/sim\xsim.jou
+#-----------------------------------------------------------
+source xsim.dir/tb_sim/xsim_script.tcl
+# xsim {tb_sim} -autoloadwcfg -runall
+Vivado Simulator 2018.3
+Time resolution is 1 ps
+run -all
+Note: pass: VERSION register
+Time: 285 ns  Iteration: 0  Process: /tb_shotzombie/stim  File: C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd
+Note: pass: SCRATCH read back
+Time: 365 ns  Iteration: 0  Process: /tb_shotzombie/stim  File: C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd
+Note: pass: no event while game disabled
+Time: 1005 ns  Iteration: 0  Process: /tb_shotzombie/stim  File: C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd
+Note: pass: LED6 shows game enabled
+Time: 1045 ns  Iteration: 0  Process: /tb_shotzombie/stim  File: C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd
+Note: pass: IRQ raised on press (FIFO mode)
+Time: 1695 ns  Iteration: 0  Process: /tb_shotzombie/stim  File: C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd
+Note: pass: FIFO holds 1 event
+Time: 1735 ns  Iteration: 0  Process: /tb_shotzombie/stim  File: C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd
+Note: pass: EVENT = lane 1
+Time: 1775 ns  Iteration: 0  Process: /tb_shotzombie/stim  File: C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd
+Note: pass: EVENT empty after pop
+Time: 1815 ns  Iteration: 0  Process: /tb_shotzombie/stim  File: C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd
+Note: pass: IRQ cleared by W1C
+Time: 1875 ns  Iteration: 0  Process: /tb_shotzombie/stim  File: C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd
+Note: pass: locked after LOCK command
+Time: 1995 ns  Iteration: 0  Process: /tb_shotzombie/stim  File: C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd
+Note: pass: LED7 shows lock
+Time: 1995 ns  Iteration: 0  Process: /tb_shotzombie/stim  File: C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd
+Note: pass: press ignored while locked
+Time: 2635 ns  Iteration: 0  Process: /tb_shotzombie/stim  File: C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd
+Note: pass: lock released after LOCK_MS
+Time: 6675 ns  Iteration: 0  Process: /tb_shotzombie/stim  File: C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd
+Note: pass: EVENT = lane 2 after unlock
+Time: 7315 ns  Iteration: 0  Process: /tb_shotzombie/stim  File: C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd
+Error: DMA address outside ring
+Time: 7645 ns  Iteration: 0  Process: /tb_shotzombie/ddr  File: C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd
+Error: DMA address outside ring
+Time: 8245 ns  Iteration: 0  Process: /tb_shotzombie/ddr  File: C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd
+Error: DMA address outside ring
+Time: 8845 ns  Iteration: 0  Process: /tb_shotzombie/ddr  File: C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd
+Error: DMA address outside ring
+Time: 9445 ns  Iteration: 0  Process: /tb_shotzombie/ddr  File: C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd
+Error: DMA address outside ring
+Time: 10045 ns  Iteration: 0  Process: /tb_shotzombie/ddr  File: C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd
+Note: pass: DMA_WR_IDX = 5
+Time: 11015 ns  Iteration: 0  Process: /tb_shotzombie/stim  File: C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd
+Note: pass: 5 AXI master writes reached memory
+Time: 11015 ns  Iteration: 0  Process: /tb_shotzombie/stim  File: C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd
+Note: pass: ring[0] = lane 1 (wrapped)
+Time: 11015 ns  Iteration: 0  Process: /tb_shotzombie/stim  File: C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd
+Note: pass: ring[1] = lane 1
+Time: 11015 ns  Iteration: 0  Process: /tb_shotzombie/stim  File: C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd
+Note: pass: ring[2] = lane 2
+Time: 11015 ns  Iteration: 0  Process: /tb_shotzombie/stim  File: C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd
+Note: pass: ring[3] = lane 0
+Time: 11015 ns  Iteration: 0  Process: /tb_shotzombie/stim  File: C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd
+Note: pass: IRQ raised by DMA completion
+Time: 11015 ns  Iteration: 0  Process: /tb_shotzombie/stim  File: C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd
+Note: pass: EVENT register not popped in DMA mode
+Time: 11055 ns  Iteration: 0  Process: /tb_shotzombie/stim  File: C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd
+Error: FAIL: timestamps increase
+Time: 11055 ns  Iteration: 0  Process: /tb_shotzombie/stim  File: C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd
+Note: pass: LED software override
+Time: 11115 ns  Iteration: 0  Process: /tb_shotzombie/stim  File: C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd
+Error: ==== 1 TEST(S) FAILED ====
+Time: 11115 ns  Iteration: 0  Process: /tb_shotzombie/stim  File: C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd
+exit
+INFO: [Common 17-206] Exiting xsim at Thu Dec 17 14:40:38 2026...

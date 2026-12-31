@@ -1,0 +1,23 @@
+Vivado Simulator 2018.3
+Copyright 1986-1999, 2001-2018 Xilinx, Inc. All Rights Reserved.
+Running: C:/Xilinx/Vivado/2018.3/bin/unwrapped/win64.o/xelab.exe --debug typical tb_shotzombie -s tb_sim 
+Multi-threading is on. Using 10 slave threads.
+Starting static elaboration
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling package std.standard
+Compiling package std.textio
+Compiling package ieee.std_logic_1164
+Compiling package ieee.numeric_std
+Compiling package std.env
+Compiling architecture rtl of entity work.shotzombie_v1_0_S00_AXI [shotzombie_v1_0_s00_axi_default]
+Compiling architecture rtl of entity work.btn_debounce [\btn_debounce(g_debounce_cycles=...]
+Compiling architecture rtl of entity work.lockout_timer [lockout_timer_default]
+Compiling architecture rtl of entity work.event_fifo [event_fifo_default]
+Compiling architecture rtl of entity work.game_core [\game_core(g_clk_freq_hz=100000,...]
+Compiling architecture rtl of entity work.shotzombie_v1_0_M00_AXI [shotzombie_v1_0_m00_axi_default]
+Compiling architecture arch_imp of entity work.shotzombie_v1_0 [\shotzombie_v1_0(g_clk_freq_hz=1...]
+Compiling architecture sim of entity work.tb_shotzombie
+Built simulation snapshot tb_sim

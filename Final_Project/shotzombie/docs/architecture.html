@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShotZombie 系統分工</title>
+<meta name="claude:search" content="ShotZombie 期末專題的系統架構說明頁：說明 RTL、AXI、Linux、Python 四層各自負責什麼，以及一次按鍵如何在它們之間傳遞。包含架構圖、暫存器表、事件格式、按對與按錯的流程步驟和驗證狀態。白底黑字紅色重點的技術簡報風格，類似 FPGA / Zynq SoC 課程報告。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;112,800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#eee);--mute:light-dark(#666,#9a9a9a);--line:light-dark(#d6d6d6,#333);--red:#e4002b;--soft:light-dark(#f4f4f4,#1a1a1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 "Archivo","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere;font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(--soft);padding:1px 5px;border-radius:3px}
+html{scroll-padding-top:72px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{border-top:10px solid var(--ink);padding:36px 0 8px}
+h1{font:900 clamp(32px,5.4vw,52px)/1.08 "Archivo","Noto Sans TC",sans-serif;font-stretch:112%;margin:0 0 14px;letter-spacing:-.01em}
+.lead{font-size:clamp(17px,2vw,20px);max-width:62ch;margin:0 0 8px}
+.lead b{color:var(--red)}
+nav{display:flex;gap:6px 22px;padding:14px 0;border-bottom:1px solid var(--line);margin-bottom:8px;white-space:nowrap}
+nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+nav a:hover{color:var(--red)}
+@media(min-width:900px){nav{position:sticky;top:0;background:var(--bg);z-index:5}}
+figure{margin:18px 0 6px}
+figure svg{width:100%;height:auto;display:block;color:var(--ink)}
+figcaption{color:var(--mute);font-size:14px;margin-top:8px}
+section{padding:34px 0 10px;border-top:3px solid var(--ink);margin-top:34px}
+h2{font:800 clamp(26px,3.4vw,36px)/1.15 "Archivo","Noto Sans TC",sans-serif;font-stretch:112%;margin:0 0 6px;display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+h2 .tag{font:600 14px/1 "Archivo",sans-serif;color:#fff;background:var(--red);padding:6px 9px;border-radius:3px}
+h3{font-size:18px;margin:26px 0 6px}
+.one{font-size:18px;margin:4px 0 14px;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px;margin:12px 0}
+.card{border:1px solid var(--line);padding:16px 18px}
+.card h4{margin:0 0 4px;font-size:16.5px}
+.card p{margin:0;font-size:15.5px}
+.card .f{color:var(--mute);font-size:13px;margin-top:8px;font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+td:first-child{white-space:nowrap;font-family:ui-monospace,Consolas,monospace}
+.bits{display:flex;border:2px solid var(--ink);margin:10px 0 4px;font-size:14px}
+.bits div{padding:10px 6px;border-right:1px solid var(--ink);text-align:center;line-height:1.3}
+.bits div:last-child{border-right:0}
+.bits b{display:block;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:var(--mute);font-weight:400}
+.bits .hl{background:var(--red);color:#fff}.bits .hl b{color:#fff}
+.steps{list-style:none;padding:0;margin:10px 0;counter-reset:s}
+.steps li{display:grid;grid-template-columns:3.2em 7.5em minmax(0,1fr);gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line);counter-increment:s}
+.steps li::before{content:counter(s);font:800 26px/1 "Archivo",sans-serif;font-stretch:112%;color:var(--red)}
+.steps .who{font-weight:700}
+@media(max-width:600px){.steps li{grid-template-columns:2.2em minmax(0,1fr)}.steps .who{grid-column:2}.steps .what{grid-column:2}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:26px}
+.status{display:grid;gap:8px;margin:10px 0}
+.status div{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.status .ok{color:#0a7a2f;font-weight:700}.status .no{color:var(--red);font-weight:700}
+:root[data-theme=dark] .status .ok{color:#4cd07a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .status .ok{color:#4cd07a}}
+details{border:1px solid var(--line);padding:12px 16px;margin:10px 0}
+summary{font-weight:700;cursor:pointer}
+footer{border-top:10px solid var(--ink);margin-top:50px;padding:16px 0 40px;color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>ShotZombie：一次按鍵，走過四層</h1>
+<p class="lead"><b>RTL</b> 把按鈕變成帶時間戳的事件，<b>AXI</b> 把事件交給 ARM 與記憶體，<b>Linux</b> 把事件變成程式讀得到的資料並傳到電腦，<b>Python</b> 判斷打對還是打錯，按錯時再把「鎖定 0.5 秒」的命令送回硬體。</p>
+</header>
+
+<figure>
+<svg viewBox="0 0 1000 360" role="img" aria-label="架構圖：按鈕進入 PL 的 RTL，經 AXI 到 PS 上的 Linux，再以文字協定傳到 PC 的 Python 遊戲；遊戲把 LOCK、LED、START 命令沿反方向送回，最後寫進鎖定計時器。">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e4002b"/></marker>
+</defs>
+<g font-family="Noto Sans TC, Archivo, sans-serif" fill="currentColor">
+<!-- chip brackets -->
+<g font-size="13" font-weight="700">
+<path d="M222 34V24H560V34" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="391" y="17" text-anchor="middle">Zynq PL（FPGA 邏輯）</text>
+<path d="M630 34V24H760V34" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="695" y="17" text-anchor="middle">Zynq PS（ARM）</text>
+<path d="M842 34V24H982V34" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="912" y="17" text-anchor="middle">電腦</text>
+</g>
+<!-- boxes -->
+<g fill="none" stroke="currentColor" stroke-width="2">
+<rect x="18" y="44" width="122" height="232"/>
+<rect x="222" y="44" width="148" height="232" stroke="#e4002b" stroke-width="3"/>
+<rect x="420" y="44" width="140" height="232" stroke="#e4002b" stroke-width="3"/>
+<rect x="630" y="44" width="130" height="232" stroke="#e4002b" stroke-width="3"/>
+<rect x="842" y="44" width="140" height="232" stroke="#e4002b" stroke-width="3"/>
+</g>
+<g font-size="17" font-weight="900" text-anchor="middle">
+<text x="79" y="72">板子 I/O</text><text x="296" y="72">RTL</text><text x="490" y="72">AXI</text><text x="695" y="72">Linux</text><text x="912" y="72">Python</text>
+</g>
+<g font-size="12.5" text-anchor="middle" fill="currentColor">
+<text x="79" y="100">BTNL · N15</text><text x="79" y="120">BTNC · P16</text><text x="79" y="140">BTNR · R18</text><text x="79" y="172">LED × 8</text><text x="79" y="192">LD7 = 鎖定</text>
+<text x="296" y="100">去彈跳 × 3</text><text x="296" y="120">1 ms 計時器</text><text x="296" y="140">鎖定計時器</text><text x="296" y="160">事件 FIFO（16 筆）</text><text x="296" y="180">LED 輸出</text><text x="296" y="210">game_core.vhd</text>
+<text x="490" y="100">S00 AXI-Lite 從端</text><text x="490" y="118">12 個暫存器</text><text x="490" y="146">M00 AXI4 主端</text><text x="490" y="164">寫 DDR 環形緩衝</text><text x="490" y="192">irq → IRQ_F2P</text><text x="490" y="210">GP0 / HP0</text>
+<text x="695" y="100">shotzombie.ko</text><text x="695" y="120">IRQ → kfifo</text><text x="695" y="140">/dev/shotzombie</text><text x="695" y="168">zombie_bridge</text><text x="695" y="188">TCP 5555 / UART</text>
+<text x="912" y="100">讀取執行緒</text><text x="912" y="120">ZombieGame 規則</text><text x="912" y="140">30 秒・擊殺數</text><text x="912" y="168">pygame 畫面</text><text x="912" y="188">音效</text>
+</g>
+<!-- forward path -->
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a)">
+<line x1="140" y1="236" x2="220" y2="236"/><line x1="370" y1="236" x2="418" y2="236"/><line x1="560" y1="236" x2="628" y2="236"/><line x1="760" y1="236" x2="840" y2="236"/>
+</g>
+<g font-size="12" text-anchor="middle" font-weight="700">
+<text x="180" y="228">btn 電平</text><text x="594" y="228">IRQ ＋</text><text x="594" y="254" font-weight="400">讀環形緩衝</text><text x="800" y="228">BTN 1 1234</text>
+</g>
+<text x="395" y="228" font-size="12" font-weight="700" text-anchor="middle">事件字</text>
+<!-- return path -->
+<g stroke="#e4002b" stroke-width="2.5" fill="none" marker-end="url(#r)">
+<path d="M912 276V318H296V278"/>
+</g>
+<g font-size="12.5" font-weight="700" fill="#e4002b" text-anchor="middle">
+<text x="830" y="338">LOCK 500 / LED n / START</text><text x="695" y="338">ioctl()</text><text x="520" y="338">寫 CTRL、LOCK_MS 暫存器</text><text x="350" y="338">鎖定 0.5 秒</text>
+</g>
+</g>
+</svg>
+<figcaption>黑色箭頭是按鍵事件往上傳的路徑，紅色是遊戲送回硬體的命令。紅框四塊就是這次報告要拆開講的四層。</figcaption>
+</figure>
+
+<nav class="scroll"><a href="#rtl">RTL</a><a href="#axi">AXI</a><a href="#linux">Linux</a><a href="#python">Python</a><a href="#flow">四層怎麼串起來</a><a href="#status">驗證狀態</a><a href="#qa">可能被問</a></nav>
+
+<section id="rtl">
+<h2>RTL <span class="tag">硬體邏輯・PL</span></h2>
+<p class="one">負責「<b>什麼時候、按了哪一顆</b>」：把會彈跳的按鈕訊號整理成乾淨、帶毫秒時間戳的事件，並在按錯時用硬體鎖住按鈕。</p>
+<div class="grid">
+<div class="card"><h4>btn_debounce × 3</h4><p>兩級正反器同步，避免亞穩態；輸入要穩定 20 ms（50 MHz 下 1,000,000 個時脈）才算數；最後輸出一個時脈寬的「按下」脈衝。</p><div class="f">btn_debounce.vhd</div></div>
+<div class="card"><h4>1 ms 計時器</h4><p>每 50,000 個時脈產生一次 tick，累加成 28 位元的毫秒時間戳，給事件記錄和鎖定倒數共用。</p><div class="f">game_core.vhd</div></div>
+<div class="card"><h4>lockout_timer</h4><p>收到 LOCK 命令就載入 LOCK_MS（預設 500），每毫秒減 1；不為 0 時 <code>locked</code>=1，這段時間的按鍵直接丟掉。</p><div class="f">lockout_timer.vhd</div></div>
+<div class="card"><h4>event_fifo</h4><p>16 筆、先進先出，讀取端可以直接看到下一筆資料。即使軟體忙碌，連續按鍵也不會遺失；滿了會設定溢位旗標。</p><div class="f">event_fifo.vhd</div></div>
+<div class="card"><h4>LED</h4><p>LD0–2 顯示按鈕、LD6 遊戲進行中、LD7 鎖定中；軟體也可以覆寫，遊戲結束時用來顯示擊殺數。</p><div class="f">game_core.vhd</div></div>
+</div>
+<h3>RTL 交出去的東西：32 位元事件字</h3>
+<div class="bits"><div style="width:9%"><b>31</b>有效</div><div style="width:7%"><b>30</b>0</div><div class="hl" style="width:14%"><b>29:28</b>哪一列</div><div style="width:70%"><b>27:0</b>按下時的毫秒時間戳</div></div>
+<p style="font-size:14px;color:var(--mute)">列：0 = 左（BTNL）、1 = 中（BTNC）、2 = 右（BTNR）。只有在遊戲啟用且沒有鎖定時，按鍵才會寫進 FIFO。</p>
+</section>
+
+<section id="axi">
+<h2>AXI <span class="tag">匯流排介面・PL ↔ PS</span></h2>
+<p class="one">負責「<b>RTL 和 ARM 怎麼溝通</b>」。從端讓 CPU 讀寫控制暫存器；主端讓硬體主動把事件寫進 DDR，寫完再發中斷通知 CPU。</p>
+<div class="two">
+<div>
+<h3>S00：AXI4-Lite 從端（CPU 來讀寫）</h3>
+<p style="font-size:15px">接在 PS 的 M_AXI_GP0，位址 <code>0x43C0_0000</code>。CPU 每讀寫一個位址，就對應到下面一個暫存器。</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>位移</th><th>暫存器</th><th>用途</th></tr></thead>
+<tbody>
+<tr><td>0x00</td><td>CTRL</td><td>啟用、IRQ、DMA；寫 1 觸發清 FIFO／鎖定</td></tr>
+<tr><td>0x04</td><td>STATUS</td><td>按鈕、鎖定、FIFO 空／滿／數量</td></tr>
+<tr><td>0x08</td><td>EVENT</td><td>讀一次就從 FIFO 取出一筆事件</td></tr>
+<tr><td>0x0C</td><td>IRQ_STAT</td><td>中斷旗標，寫 1 清除</td></tr>
+<tr><td>0x10</td><td>LOCK_MS</td><td>鎖定時間（500）</td></tr>
+<tr><td>0x14–1C</td><td>DMA_*</td><td>環形緩衝區位址、大小、已寫筆數</td></tr>
+<tr><td>0x20</td><td>LED</td><td>軟體控制 LED</td></tr>
+<tr><td>0x28</td><td>VERSION</td><td>0x5A0B0100，用來確認 IP 存在</td></tr>
+</tbody></table></div>
+</div>
+<div>
+<h3>M00：AXI4 主端（硬體主動寫記憶體）</h3>
+<p style="font-size:15px">接在 PS 的 S_AXI_HP0，直接通到 DDR。FIFO 有事件時：</p>
+<ol class="steps" style="margin-top:4px">
+<li><span></span><span class="who">算位址</span><span class="what">DMA_ADDR + 4 ×（寫入計數 AND DMA_MASK）</span></li>
+<li><span></span><span class="who">AW + W</span><span class="what">送出位址和一筆 32 位元資料（AWLEN=0，單筆傳輸）</span></li>
+<li><span></span><span class="who">B 回應</span><span class="what">等 DDR 回 OKAY，寫入計數 +1</span></li>
+<li><span></span><span class="who">發中斷</span><span class="what">拉高 irq → GIC SPI 29 → Linux 驅動</span></li>
+</ol>
+<p style="font-size:15px">好處是 CPU 不用一直讀暫存器，可以等中斷來了再一次取走多筆事件。</p>
+</div>
+</div>
+</section>
+
+<section id="linux">
+<h2>Linux <span class="tag">驅動與橋接・PS</span></h2>
+<p class="one">負責「<b>把硬體變成程式能用的檔案，並傳給電腦</b>」。驅動處理中斷和記憶體；橋接程式把事件轉成一行一行的文字送到 PC。</p>
+<div class="grid">
+<div class="card"><h4>probe（載入驅動）</h4><p>對應暫存器位址、檢查 VERSION、配置 256 筆 DMA 環形緩衝區、填 DMA_ADDR，註冊中斷，建立 <code>/dev/shotzombie</code>。</p><div class="f">shotzombie.c</div></div>
+<div class="card"><h4>中斷處理</h4><p>清 IRQ_STAT，讀 DMA_WR_IDX，把環形緩衝區裡的新事件搬進 kfifo，再喚醒正在等待的 read()。</p><div class="f">sz_irq()</div></div>
+<div class="card"><h4>read / poll / ioctl</h4><p>read() 傳回 {列, 時間戳}；poll() 讓程式可以等待事件；ioctl 提供 START、STOP、LOCK、SET_LED、GET_STATUS。</p><div class="f">shotzombie_uapi.h</div></div>
+<div class="card"><h4>zombie_bridge</h4><p>用 poll 同時等待 /dev 和網路：有事件就送 <code>BTN 列 時間</code>，收到 <code>LOCK 500</code> 就呼叫 ioctl。走 TCP 5555 或序列埠。</p><div class="f">zombie_bridge.c</div></div>
+</div>
+<details><summary>現場 Demo 用的是 user space 版本，原因如下</summary>
+<p>板子 SD 卡上的系統是 Debian 8（kernel 4.0），沒有 kernel 原始碼，所以編不了 <code>shotzombie.ko</code>。Demo 改用 <code>zombie_bridge_devmem.py</code>：透過 <code>/dev/mem</code> 直接對應同一組暫存器，用輪詢讀 EVENT，送出的文字協定和 C 版完全一樣，所以 PC 端不需要任何修改。中斷和 DMA 這條路要用 PetaLinux 建出驅動後才會用到（<code>petalinux_build.sh</code>）。</p>
+</details>
+</section>
+
+<section id="python">
+<h2>Python <span class="tag">遊戲・PC</span></h2>
+<p class="one">負責「<b>遊戲規則和畫面</b>」：知道最下面的殭屍在哪一列，判斷打對還是打錯，並把結果送回板子。</p>
+<div class="grid">
+<div class="card"><h4>BoardLink（讀取執行緒）</h4><p>在背景讀 TCP 或 COM 埠，把 <code>BTN 1 …</code> 解析成列號放進佇列；連線時自動送 START。射擊只能用板子上的按鈕。</p></div>
+<div class="card"><h4>ZombieGame（規則）</h4><p>6 隻殭屍一疊，目標是最下面那隻。打對：擊殺 +1，上面的往下補，最上面補一隻隨機的。打錯：失誤 +1，0.5 秒內的按鍵都不算。30 秒後結束。</p></div>
+<div class="card"><h4>回傳給硬體</h4><p>打錯時送 <code>LOCK 500</code>，讓板子也鎖住、LD7 亮；結束時送 <code>LED 擊殺數</code>，用二進位顯示在板子 LED。</p></div>
+<div class="card"><h4>pygame 畫面</h4><p>殭屍跳起動畫、準星、命中特效、倒數條，結算時顯示擊殺數和命中率。</p></div>
+</div>
+</section>
+
+<section id="flow">
+<h2>四層怎麼串起來</h2>
+<div class="two">
+<div>
+<h3>情境一：按對（最下面的殭屍在中間，按 BTNC）</h3>
+<ol class="steps">
+<li><span></span><span class="who">RTL</span><span class="what">P16 穩定 20 ms → 產生按下脈衝 → 寫入事件字（列 1, t = 12345）</span></li>
+<li><span></span><span class="who">AXI 主端</span><span class="what">把事件寫進 DDR 環形緩衝區 → 拉 irq</span></li>
+<li><span></span><span class="who">Linux 驅動</span><span class="what">中斷處理把事件搬進 kfifo → read() 傳回</span></li>
+<li><span></span><span class="who">zombie_bridge</span><span class="what">送出 <code>BTN 1 12345</code></span></li>
+<li><span></span><span class="who">Python</span><span class="what">列 1 = 目標 → 擊殺 +1，殭屍往下補</span></li>
+</ol>
+</div>
+<div>
+<h3>情境二：按錯（目標在左邊，按 BTNR）</h3>
+<ol class="steps">
+<li><span></span><span class="who">RTL→Python</span><span class="what">同上，Python 收到 <code>BTN 2 …</code></span></li>
+<li><span></span><span class="who">Python</span><span class="what">列 2 ≠ 目標 → 失誤 +1，殭屍跳起，送 <code>LOCK 500</code></span></li>
+<li><span></span><span class="who">zombie_bridge</span><span class="what">呼叫 ioctl(SZ_IOC_LOCK, 500)</span></li>
+<li><span></span><span class="who">驅動 → AXI</span><span class="what">寫 LOCK_MS=500，再寫 CTRL.LOCK=1</span></li>
+<li><span></span><span class="who">RTL</span><span class="what">lockout_timer 倒數 500 ms，期間按鍵直接丟掉，LD7 亮</span></li>
+</ol>
+</div>
+</div>
+<h3>層與層之間傳的是什麼</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>介面</th><th>往上傳（事件）</th><th>往下傳（命令）</th></tr></thead>
+<tbody>
+<tr><td>按鈕 → RTL</td><td>btn[2:0] 電平</td><td>LED[7:0]</td></tr>
+<tr><td>RTL ↔ AXI</td><td>事件字、STATUS、時間戳</td><td>enable、lock_trig、lock_ms、led_ctrl</td></tr>
+<tr><td>AXI ↔ Linux</td><td>DDR 環形緩衝 + IRQ（或讀 EVENT 暫存器）</td><td>寫 CTRL / LOCK_MS / LED 暫存器</td></tr>
+<tr><td>Linux ↔ Python</td><td><code>BTN 列 時間</code>、<code>HELLO</code>、<code>PONG</code></td><td><code>START</code> <code>STOP</code> <code>LOCK n</code> <code>LED n</code> <code>PING</code></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="status">
+<h2>驗證狀態</h2>
+<div class="status">
+<div><span class="ok">已通過</span><span>RTL 模擬：28 項自動檢查（讀 FIFO、IRQ、鎖定與解鎖、AXI 主端寫 DDR 環形緩衝並繞回、LED）</span></div>
+<div><span class="ok">已通過</span><span>Vivado 實作：0 個 critical warning，50 MHz 時序餘裕 +12.96 ns，約 2.2k LUT</span></div>
+<div><span class="ok">已通過</span><span>實機：VERSION／SCRATCH 讀寫正確，硬體計時 1 秒走 1001 ms，橋接回應 HELLO／PONG</span></div>
+<div><span class="ok">已通過</span><span>Python：遊戲規則與 TCP 協定 6 項單元測試、畫面截圖檢查</span></div>
+<div><span class="no">待確認</span><span>三顆按鈕實際對應的列（BTNL N15、BTNR R18 依 ZedBoard 腳位推定）</span></div>
+<div><span class="no">待實機</span><span>Linux 驅動的 IRQ + DMA 路徑：需要用 PetaLinux 建立 kernel 才能載入</span></div>
+</div>
+</section>
+
+<section id="qa">
+<h2>可能被問</h2>
+<details><summary>為什麼硬體和軟體都要鎖 0.5 秒？</summary><p>Python 決定「什麼時候該鎖」，因為只有它知道殭屍在哪一列；硬體負責「確實鎖住」，鎖定期間的按鍵在 FPGA 裡就被丟掉，不會因為傳輸延遲而被算進去，LD7 也能讓玩家直接在板子上看到。</p></details>
+<details><summary>只有從端不就夠了嗎？為什麼還要 AXI 主端？</summary><p>只用從端的話，CPU 必須一直輪詢 EVENT 暫存器。有了主端，硬體會自己把事件寫進記憶體，再用中斷通知 CPU；CPU 平常可以休息，一次中斷就能取走多筆事件。這也是 DMA 的基本概念。</p></details>
+<details><summary>為什麼需要事件 FIFO 和時間戳？</summary><p>軟體可能晚幾毫秒才來讀取，FIFO 確保快速連按也不會漏掉；時間戳記錄的是按下的瞬間，不受傳輸延遲影響，以後可以用來算反應時間。</p></details>
+<details><summary>為什麼按鈕要去彈跳 20 ms？</summary><p>機械按鈕按下時，接點會快速開關好幾次。如果不去彈跳，一次按下可能被算成好幾次，造成「自己按錯」。</p></details>
+</section>
+
+<footer>ShotZombie · EGO-XZ7（Zynq-7020）· Vivado 2018.3 · 原始碼：shotzombie/hw、shotzombie/sw、python/shotzombie.py</footer>
+</div>
+</body>
+</html>

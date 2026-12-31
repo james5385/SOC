@@ -1,0 +1,12 @@
+0.6
+2018.3
+Dec  7 2018
+00:33:28
+C:/Users/user/Desktop/final_project/shotzombie/hw/hdl/btn_debounce.vhd,1797489450,vhdl2008,C:/Users/user/Desktop/final_project/shotzombie/hw/hdl/game_core.vhd,,,btn_debounce,,,,,,,,
+C:/Users/user/Desktop/final_project/shotzombie/hw/hdl/event_fifo.vhd,1797489450,vhdl2008,C:/Users/user/Desktop/final_project/shotzombie/hw/hdl/game_core.vhd,,,event_fifo,,,,,,,,
+C:/Users/user/Desktop/final_project/shotzombie/hw/hdl/game_core.vhd,1797489470,vhdl2008,C:/Users/user/Desktop/final_project/shotzombie/hw/hdl/shotzombie_v1_0.vhd,,,game_core,,,,,,,,
+C:/Users/user/Desktop/final_project/shotzombie/hw/hdl/lockout_timer.vhd,1797489450,vhdl2008,C:/Users/user/Desktop/final_project/shotzombie/hw/hdl/game_core.vhd,,,lockout_timer,,,,,,,,
+C:/Users/user/Desktop/final_project/shotzombie/hw/hdl/shotzombie_v1_0.vhd,1797489580,vhdl2008,C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd,,,shotzombie_v1_0,,,,,,,,
+C:/Users/user/Desktop/final_project/shotzombie/hw/hdl/shotzombie_v1_0_M00_AXI.vhd,1797489538,vhdl2008,C:/Users/user/Desktop/final_project/shotzombie/hw/hdl/shotzombie_v1_0.vhd,,,shotzombie_v1_0_m00_axi,,,,,,,,
+C:/Users/user/Desktop/final_project/shotzombie/hw/hdl/shotzombie_v1_0_S00_AXI.vhd,1797489514,vhdl2008,C:/Users/user/Desktop/final_project/shotzombie/hw/hdl/shotzombie_v1_0.vhd,,,shotzombie_v1_0_s00_axi,,,,,,,,
+C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd,1797489650,vhdl2008,,,,tb_shotzombie,,,,,,,,

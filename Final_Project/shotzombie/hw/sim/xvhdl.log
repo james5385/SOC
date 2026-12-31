@@ -1,0 +1,16 @@
+INFO: [VRFC 10-163] Analyzing VHDL file "C:/Users/user/Desktop/final_project/shotzombie/hw/hdl/btn_debounce.vhd" into library work
+INFO: [VRFC 10-3107] analyzing entity 'btn_debounce'
+INFO: [VRFC 10-163] Analyzing VHDL file "C:/Users/user/Desktop/final_project/shotzombie/hw/hdl/lockout_timer.vhd" into library work
+INFO: [VRFC 10-3107] analyzing entity 'lockout_timer'
+INFO: [VRFC 10-163] Analyzing VHDL file "C:/Users/user/Desktop/final_project/shotzombie/hw/hdl/event_fifo.vhd" into library work
+INFO: [VRFC 10-3107] analyzing entity 'event_fifo'
+INFO: [VRFC 10-163] Analyzing VHDL file "C:/Users/user/Desktop/final_project/shotzombie/hw/hdl/game_core.vhd" into library work
+INFO: [VRFC 10-3107] analyzing entity 'game_core'
+INFO: [VRFC 10-163] Analyzing VHDL file "C:/Users/user/Desktop/final_project/shotzombie/hw/hdl/shotzombie_v1_0_S00_AXI.vhd" into library work
+INFO: [VRFC 10-3107] analyzing entity 'shotzombie_v1_0_S00_AXI'
+INFO: [VRFC 10-163] Analyzing VHDL file "C:/Users/user/Desktop/final_project/shotzombie/hw/hdl/shotzombie_v1_0_M00_AXI.vhd" into library work
+INFO: [VRFC 10-3107] analyzing entity 'shotzombie_v1_0_M00_AXI'
+INFO: [VRFC 10-163] Analyzing VHDL file "C:/Users/user/Desktop/final_project/shotzombie/hw/hdl/shotzombie_v1_0.vhd" into library work
+INFO: [VRFC 10-3107] analyzing entity 'shotzombie_v1_0'
+INFO: [VRFC 10-163] Analyzing VHDL file "C:/Users/user/Desktop/final_project/shotzombie/hw/sim/tb_shotzombie.vhd" into library work
+INFO: [VRFC 10-3107] analyzing entity 'tb_shotzombie'
