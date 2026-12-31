@@ -1,0 +1,671 @@
+#-----------------------------------------------------------
+# Vivado v2018.3 (64-bit)
+# SW Build 2405991 on Thu Dec  6 23:38:27 MST 2018
+# IP Build 2404404 on Fri Dec  7 01:43:56 MST 2018
+# Start of session at: Thu Dec 17 14:43:33 2026
+# Process ID: 14952
+# Current directory: C:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.runs/design_1_shotzombie_0_0_synth_1
+# Command line: vivado.exe -log design_1_shotzombie_0_0.vds -product Vivado -mode batch -messageDb vivado.pb -notrace -source design_1_shotzombie_0_0.tcl
+# Log file: C:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.runs/design_1_shotzombie_0_0_synth_1/design_1_shotzombie_0_0.vds
+# Journal file: C:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.runs/design_1_shotzombie_0_0_synth_1\vivado.jou
+#-----------------------------------------------------------
+source design_1_shotzombie_0_0.tcl -notrace
+INFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1700] Loaded user IP repository 'c:/Users/user/Desktop/final_project/ip_repo/shotzombie_1.0'.
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository 'C:/Xilinx/Vivado/2018.3/data/ip'.
+WARNING: [IP_Flow 19-4995] The host OS only allows 260 characters in a normal path. The IP cache path is more than 80 characters. If you experience issues with IP caching, please consider changing the IP cache to a location with a shorter path. Alternately consider using the OS subst command to map part of the path to a drive letter. 
+Current IP cache path is c:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.cache/ip 
+Command: synth_design -top design_1_shotzombie_0_0 -part xc7z020clg484-1 -mode out_of_context
+Starting synth_design
+Attempting to get a license for feature 'Synthesis' and/or device 'xc7z020'
+INFO: [Common 17-349] Got license for feature 'Synthesis' and/or device 'xc7z020'
+INFO: Launching helper process for spawning children vivado processes
+INFO: Helper process launched with PID 5516 
+---------------------------------------------------------------------------------
+Starting RTL Elaboration : Time (s): cpu = 00:00:01 ; elapsed = 00:00:02 . Memory (MB): peak = 422.102 ; gain = 97.898
+---------------------------------------------------------------------------------
+INFO: [Synth 8-638] synthesizing module 'design_1_shotzombie_0_0' [c:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.srcs/sources_1/bd/design_1/ip/design_1_shotzombie_0_0/synth/design_1_shotzombie_0_0.vhd:120]
+	Parameter G_CLK_FREQ_HZ bound to: 50000000 - type: integer 
+	Parameter G_DEBOUNCE_CYCLES bound to: 1000000 - type: integer 
+	Parameter C_S00_AXI_DATA_WIDTH bound to: 32 - type: integer 
+	Parameter C_S00_AXI_ADDR_WIDTH bound to: 6 - type: integer 
+	Parameter C_M00_AXI_ADDR_WIDTH bound to: 32 - type: integer 
+	Parameter C_M00_AXI_DATA_WIDTH bound to: 32 - type: integer 
+INFO: [Synth 8-3491] module 'shotzombie_v1_0' declared at 'c:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.srcs/sources_1/bd/design_1/ipshared/85e8/hdl/shotzombie_v1_0.vhd:15' bound to instance 'U0' of component 'shotzombie_v1_0' [c:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.srcs/sources_1/bd/design_1/ip/design_1_shotzombie_0_0/synth/design_1_shotzombie_0_0.vhd:271]
+INFO: [Synth 8-638] synthesizing module 'shotzombie_v1_0' [c:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.srcs/sources_1/bd/design_1/ipshared/85e8/hdl/shotzombie_v1_0.vhd:92]
+	Parameter G_CLK_FREQ_HZ bound to: 50000000 - type: integer 
+	Parameter G_DEBOUNCE_CYCLES bound to: 1000000 - type: integer 
+	Parameter C_S00_AXI_DATA_WIDTH bound to: 32 - type: integer 
+	Parameter C_S00_AXI_ADDR_WIDTH bound to: 6 - type: integer 
+	Parameter C_M00_AXI_ADDR_WIDTH bound to: 32 - type: integer 
+	Parameter C_M00_AXI_DATA_WIDTH bound to: 32 - type: integer 
+INFO: [Synth 8-638] synthesizing module 'shotzombie_v1_0_S00_AXI' [c:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.srcs/sources_1/bd/design_1/ipshared/85e8/hdl/shotzombie_v1_0_S00_AXI.vhd:84]
+	Parameter C_S_AXI_DATA_WIDTH bound to: 32 - type: integer 
+	Parameter C_S_AXI_ADDR_WIDTH bound to: 6 - type: integer 
+WARNING: [Synth 8-6014] Unused sequential element irq_clr_reg was removed.  [c:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.srcs/sources_1/bd/design_1/ipshared/85e8/hdl/shotzombie_v1_0_S00_AXI.vhd:171]
+WARNING: [Synth 8-6014] Unused sequential element idx_reg was removed.  [c:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.srcs/sources_1/bd/design_1/ipshared/85e8/hdl/shotzombie_v1_0_S00_AXI.vhd:183]
+WARNING: [Synth 8-6014] Unused sequential element wval_reg was removed.  [c:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.srcs/sources_1/bd/design_1/ipshared/85e8/hdl/shotzombie_v1_0_S00_AXI.vhd:199]
+WARNING: [Synth 8-6014] Unused sequential element idx_reg was removed.  [c:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.srcs/sources_1/bd/design_1/ipshared/85e8/hdl/shotzombie_v1_0_S00_AXI.vhd:253]
+WARNING: [Synth 8-6014] Unused sequential element rv_reg was removed.  [c:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.srcs/sources_1/bd/design_1/ipshared/85e8/hdl/shotzombie_v1_0_S00_AXI.vhd:254]
+INFO: [Synth 8-4471] merging register 'axi_wready_reg' into 'axi_awready_reg' [c:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.srcs/sources_1/bd/design_1/ipshared/85e8/hdl/shotzombie_v1_0_S00_AXI.vhd:138]
+WARNING: [Synth 8-6014] Unused sequential element axi_wready_reg was removed.  [c:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.srcs/sources_1/bd/design_1/ipshared/85e8/hdl/shotzombie_v1_0_S00_AXI.vhd:138]
+INFO: [Synth 8-256] done synthesizing module 'shotzombie_v1_0_S00_AXI' (1#1) [c:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.srcs/sources_1/bd/design_1/ipshared/85e8/hdl/shotzombie_v1_0_S00_AXI.vhd:84]
+INFO: [Synth 8-638] synthesizing module 'game_core' [c:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.srcs/sources_1/bd/design_1/ipshared/85e8/hdl/game_core.vhd:54]
+	Parameter G_CLK_FREQ_HZ bound to: 50000000 - type: integer 
+	Parameter G_DEBOUNCE_CYCLES bound to: 1000000 - type: integer 
+INFO: [Synth 8-638] synthesizing module 'btn_debounce' [c:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.srcs/sources_1/bd/design_1/ipshared/85e8/hdl/btn_debounce.vhd:24]
+	Parameter G_DEBOUNCE_CYCLES bound to: 1000000 - type: integer 
+	Parameter G_ACTIVE_LOW bound to: 0 - type: bool 
+INFO: [Synth 8-256] done synthesizing module 'btn_debounce' (2#1) [c:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.srcs/sources_1/bd/design_1/ipshared/85e8/hdl/btn_debounce.vhd:24]
+INFO: [Synth 8-638] synthesizing module 'lockout_timer' [c:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.srcs/sources_1/bd/design_1/ipshared/85e8/hdl/lockout_timer.vhd:21]
+INFO: [Synth 8-256] done synthesizing module 'lockout_timer' (3#1) [c:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.srcs/sources_1/bd/design_1/ipshared/85e8/hdl/lockout_timer.vhd:21]
+INFO: [Synth 8-638] synthesizing module 'event_fifo' [c:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.srcs/sources_1/bd/design_1/ipshared/85e8/hdl/event_fifo.vhd:27]
+	Parameter G_WIDTH bound to: 32 - type: integer 
+	Parameter G_DEPTH_LOG2 bound to: 4 - type: integer 
+INFO: [Synth 8-256] done synthesizing module 'event_fifo' (4#1) [c:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.srcs/sources_1/bd/design_1/ipshared/85e8/hdl/event_fifo.vhd:27]
+INFO: [Synth 8-256] done synthesizing module 'game_core' (5#1) [c:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.srcs/sources_1/bd/design_1/ipshared/85e8/hdl/game_core.vhd:54]
+INFO: [Synth 8-638] synthesizing module 'shotzombie_v1_0_M00_AXI' [c:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.srcs/sources_1/bd/design_1/ipshared/85e8/hdl/shotzombie_v1_0_M00_AXI.vhd:70]
+	Parameter C_M_AXI_ADDR_WIDTH bound to: 32 - type: integer 
+	Parameter C_M_AXI_DATA_WIDTH bound to: 32 - type: integer 
+WARNING: [Synth 8-6014] Unused sequential element aw_ok_reg was removed.  [c:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.srcs/sources_1/bd/design_1/ipshared/85e8/hdl/shotzombie_v1_0_M00_AXI.vhd:140]
+WARNING: [Synth 8-6014] Unused sequential element w_ok_reg was removed.  [c:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.srcs/sources_1/bd/design_1/ipshared/85e8/hdl/shotzombie_v1_0_M00_AXI.vhd:141]
+INFO: [Synth 8-256] done synthesizing module 'shotzombie_v1_0_M00_AXI' (6#1) [c:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.srcs/sources_1/bd/design_1/ipshared/85e8/hdl/shotzombie_v1_0_M00_AXI.vhd:70]
+INFO: [Synth 8-256] done synthesizing module 'shotzombie_v1_0' (7#1) [c:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.srcs/sources_1/bd/design_1/ipshared/85e8/hdl/shotzombie_v1_0.vhd:92]
+INFO: [Synth 8-256] done synthesizing module 'design_1_shotzombie_0_0' (8#1) [c:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.srcs/sources_1/bd/design_1/ip/design_1_shotzombie_0_0/synth/design_1_shotzombie_0_0.vhd:120]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_BRESP[0]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_ARREADY
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RDATA[31]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RDATA[30]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RDATA[29]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RDATA[28]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RDATA[27]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RDATA[26]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RDATA[25]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RDATA[24]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RDATA[23]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RDATA[22]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RDATA[21]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RDATA[20]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RDATA[19]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RDATA[18]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RDATA[17]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RDATA[16]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RDATA[15]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RDATA[14]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RDATA[13]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RDATA[12]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RDATA[11]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RDATA[10]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RDATA[9]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RDATA[8]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RDATA[7]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RDATA[6]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RDATA[5]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RDATA[4]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RDATA[3]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RDATA[2]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RDATA[1]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RDATA[0]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RRESP[1]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RRESP[0]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RLAST
+WARNING: [Synth 8-3331] design shotzombie_v1_0_M00_AXI has unconnected port M_AXI_RVALID
+WARNING: [Synth 8-3331] design shotzombie_v1_0_S00_AXI has unconnected port S_AXI_AWADDR[1]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_S00_AXI has unconnected port S_AXI_AWADDR[0]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_S00_AXI has unconnected port S_AXI_AWPROT[2]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_S00_AXI has unconnected port S_AXI_AWPROT[1]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_S00_AXI has unconnected port S_AXI_AWPROT[0]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_S00_AXI has unconnected port S_AXI_ARPROT[2]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_S00_AXI has unconnected port S_AXI_ARPROT[1]
+WARNING: [Synth 8-3331] design shotzombie_v1_0_S00_AXI has unconnected port S_AXI_ARPROT[0]
+---------------------------------------------------------------------------------
+Finished RTL Elaboration : Time (s): cpu = 00:00:02 ; elapsed = 00:00:02 . Memory (MB): peak = 479.066 ; gain = 154.863
+---------------------------------------------------------------------------------
+
+Report Check Netlist: 
++------+------------------+-------+---------+-------+------------------+
+|      |Item              |Errors |Warnings |Status |Description       |
++------+------------------+-------+---------+-------+------------------+
+|1     |multi_driven_nets |      0|        0|Passed |Multi driven nets |
++------+------------------+-------+---------+-------+------------------+
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:02 ; elapsed = 00:00:02 . Memory (MB): peak = 479.066 ; gain = 154.863
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 1 : Time (s): cpu = 00:00:02 ; elapsed = 00:00:02 . Memory (MB): peak = 479.066 ; gain = 154.863
+---------------------------------------------------------------------------------
+INFO: [Device 21-403] Loading part xc7z020clg484-1
+INFO: [Project 1-570] Preparing netlist for logic optimization
+
+Processing XDC Constraints
+Initializing timing engine
+Completed Processing XDC Constraints
+
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 827.043 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+No Unisim elements were transformed.
+
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 827.043 ; gain = 0.000
+WARNING: [Constraints 18-5210] No constraints selected for write.
+Resolution: This message can indicate that there are no constraints for the design, or it can indicate that the used_in flags are set such that the constraints are ignored. This later case is used when running synth_design to not write synthesis constraints to the resulting checkpoint. Instead, project constraints are read when the synthesized design is opened.
+Constraint Validation Runtime : Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.061 . Memory (MB): peak = 828.836 ; gain = 1.793
+---------------------------------------------------------------------------------
+Finished Constraint Validation : Time (s): cpu = 00:00:07 ; elapsed = 00:00:08 . Memory (MB): peak = 828.836 ; gain = 504.633
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Loading Part and Timing Information
+---------------------------------------------------------------------------------
+Loading part: xc7z020clg484-1
+---------------------------------------------------------------------------------
+Finished Loading Part and Timing Information : Time (s): cpu = 00:00:07 ; elapsed = 00:00:08 . Memory (MB): peak = 828.836 ; gain = 504.633
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Applying 'set_property' XDC Constraints
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished applying 'set_property' XDC Constraints : Time (s): cpu = 00:00:07 ; elapsed = 00:00:08 . Memory (MB): peak = 828.836 ; gain = 504.633
+---------------------------------------------------------------------------------
+INFO: [Synth 8-5818] HDL ADVISOR - The operator resource <adder> is shared. To prevent sharing consider applying a KEEP on the output of the operator [c:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.srcs/sources_1/bd/design_1/ipshared/85e8/hdl/event_fifo.vhd:57]
+INFO: [Synth 8-5546] ROM "s_empty" won't be mapped to RAM because it is too sparse
+INFO: [Synth 8-5546] ROM "s_full" won't be mapped to RAM because it is too sparse
+INFO: [Synth 8-5546] ROM "tick_ms" won't be mapped to RAM because it is too sparse
+INFO: [Synth 8-802] inferred FSM for state register 'state_reg' in module 'shotzombie_v1_0_M00_AXI'
+INFO: [Synth 8-5544] ROM "busy" won't be mapped to Block RAM because address size (2) smaller than threshold (5)
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+                  s_idle |                              001 |                               00
+             s_addr_data |                              010 |                               01
+                  s_resp |                              100 |                               10
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'state_reg' using encoding 'one-hot' in module 'shotzombie_v1_0_M00_AXI'
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:07 ; elapsed = 00:00:08 . Memory (MB): peak = 828.836 ; gain = 504.633
+---------------------------------------------------------------------------------
+
+Report RTL Partitions: 
++-+--------------+------------+----------+
+| |RTL Partition |Replication |Instances |
++-+--------------+------------+----------+
++-+--------------+------------+----------+
+---------------------------------------------------------------------------------
+Start RTL Component Statistics 
+---------------------------------------------------------------------------------
+Detailed RTL Component Info : 
++---Adders : 
+	   2 Input     32 Bit       Adders := 1     
+	   2 Input     16 Bit       Adders := 1     
+	   2 Input      5 Bit       Adders := 1     
+	   2 Input      4 Bit       Adders := 3     
++---Registers : 
+	               32 Bit    Registers := 5     
+	               16 Bit    Registers := 3     
+	                9 Bit    Registers := 1     
+	                6 Bit    Registers := 1     
+	                5 Bit    Registers := 1     
+	                4 Bit    Registers := 2     
+	                3 Bit    Registers := 1     
+	                1 Bit    Registers := 30    
++---RAMs : 
+	              512 Bit         RAMs := 1     
++---Muxes : 
+	   2 Input     32 Bit        Muxes := 5     
+	   8 Input     32 Bit        Muxes := 2     
+	   2 Input     16 Bit        Muxes := 8     
+	   8 Input     16 Bit        Muxes := 2     
+	   2 Input      9 Bit        Muxes := 4     
+	   8 Input      9 Bit        Muxes := 1     
+	   2 Input      8 Bit        Muxes := 7     
+	   2 Input      2 Bit        Muxes := 1     
+	   3 Input      2 Bit        Muxes := 1     
+	   2 Input      1 Bit        Muxes := 24    
+	   8 Input      1 Bit        Muxes := 5     
+	  13 Input      1 Bit        Muxes := 1     
+	   3 Input      1 Bit        Muxes := 9     
+---------------------------------------------------------------------------------
+Finished RTL Component Statistics 
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start RTL Hierarchical Component Statistics 
+---------------------------------------------------------------------------------
+Hierarchical RTL Component report 
+Module shotzombie_v1_0_S00_AXI 
+Detailed RTL Component Info : 
++---Registers : 
+	               32 Bit    Registers := 3     
+	               16 Bit    Registers := 2     
+	                9 Bit    Registers := 1     
+	                6 Bit    Registers := 1     
+	                3 Bit    Registers := 1     
+	                1 Bit    Registers := 9     
++---Muxes : 
+	   2 Input     32 Bit        Muxes := 5     
+	   8 Input     32 Bit        Muxes := 2     
+	   2 Input     16 Bit        Muxes := 7     
+	   8 Input     16 Bit        Muxes := 2     
+	   2 Input      9 Bit        Muxes := 4     
+	   8 Input      9 Bit        Muxes := 1     
+	   2 Input      8 Bit        Muxes := 6     
+	   2 Input      1 Bit        Muxes := 11    
+	   8 Input      1 Bit        Muxes := 5     
+	  13 Input      1 Bit        Muxes := 1     
+Module lockout_timer 
+Detailed RTL Component Info : 
++---Muxes : 
+	   2 Input      1 Bit        Muxes := 1     
+Module event_fifo 
+Detailed RTL Component Info : 
++---Adders : 
+	   2 Input      5 Bit       Adders := 1     
+	   2 Input      4 Bit       Adders := 3     
++---Registers : 
+	                5 Bit    Registers := 1     
+	                4 Bit    Registers := 2     
++---RAMs : 
+	              512 Bit         RAMs := 1     
++---Muxes : 
+	   2 Input      2 Bit        Muxes := 1     
+	   2 Input      1 Bit        Muxes := 3     
+Module btn_debounce 
+Detailed RTL Component Info : 
++---Registers : 
+	                1 Bit    Registers := 4     
++---Muxes : 
+	   2 Input      1 Bit        Muxes := 2     
+Module game_core 
+Detailed RTL Component Info : 
++---Adders : 
+	   2 Input     16 Bit       Adders := 1     
++---Registers : 
+	               16 Bit    Registers := 1     
+	                1 Bit    Registers := 2     
++---Muxes : 
+	   2 Input     16 Bit        Muxes := 1     
+	   2 Input      8 Bit        Muxes := 1     
+	   3 Input      2 Bit        Muxes := 1     
+	   2 Input      1 Bit        Muxes := 1     
+Module shotzombie_v1_0_M00_AXI 
+Detailed RTL Component Info : 
++---Registers : 
+	               32 Bit    Registers := 2     
+	                1 Bit    Registers := 5     
++---Muxes : 
+	   2 Input      1 Bit        Muxes := 1     
+	   3 Input      1 Bit        Muxes := 9     
+Module shotzombie_v1_0 
+Detailed RTL Component Info : 
++---Adders : 
+	   2 Input     32 Bit       Adders := 1     
++---Registers : 
+	                1 Bit    Registers := 2     
++---Muxes : 
+	   2 Input      1 Bit        Muxes := 1     
+---------------------------------------------------------------------------------
+Finished RTL Hierarchical Component Statistics
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Part Resource Summary
+---------------------------------------------------------------------------------
+Part Resources:
+DSPs: 220 (col length:60)
+BRAMs: 280 (col length: RAMB18 60 RAMB36 30)
+---------------------------------------------------------------------------------
+Finished Part Resource Summary
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Cross Boundary and Area Optimization
+---------------------------------------------------------------------------------
+Warning: Parallel synthesis criteria is not met 
+INFO: [Synth 8-5546] ROM "U0/u_core/tick_ms" won't be mapped to RAM because it is too sparse
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port s00_axi_bresp[1] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port s00_axi_bresp[0] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port s00_axi_rresp[1] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port s00_axi_rresp[0] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_awlen[7] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_awlen[6] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_awlen[5] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_awlen[4] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_awlen[3] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_awlen[2] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_awlen[1] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_awlen[0] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_awsize[2] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_awsize[1] driven by constant 1
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_awsize[0] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_awburst[1] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_awburst[0] driven by constant 1
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_awlock driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_awcache[3] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_awcache[2] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_awcache[1] driven by constant 1
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_awcache[0] driven by constant 1
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_awprot[2] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_awprot[1] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_awprot[0] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_awqos[3] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_awqos[2] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_awqos[1] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_awqos[0] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_wstrb[3] driven by constant 1
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_wstrb[2] driven by constant 1
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_wstrb[1] driven by constant 1
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_wstrb[0] driven by constant 1
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_wlast driven by constant 1
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_araddr[31] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_araddr[30] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_araddr[29] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_araddr[28] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_araddr[27] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_araddr[26] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_araddr[25] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_araddr[24] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_araddr[23] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_araddr[22] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_araddr[21] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_araddr[20] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_araddr[19] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_araddr[18] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_araddr[17] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_araddr[16] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_araddr[15] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_araddr[14] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_araddr[13] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_araddr[12] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_araddr[11] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_araddr[10] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_araddr[9] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_araddr[8] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_araddr[7] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_araddr[6] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_araddr[5] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_araddr[4] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_araddr[3] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_araddr[2] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_araddr[1] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_araddr[0] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_arlen[7] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_arlen[6] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_arlen[5] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_arlen[4] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_arlen[3] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_arlen[2] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_arlen[1] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_arlen[0] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_arsize[2] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_arsize[1] driven by constant 1
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_arsize[0] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_arburst[1] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_arburst[0] driven by constant 1
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_arlock driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_arcache[3] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_arcache[2] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_arcache[1] driven by constant 1
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_arcache[0] driven by constant 1
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_arprot[2] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_arprot[1] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_arprot[0] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_arqos[3] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_arqos[2] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_arqos[1] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_arqos[0] driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_arvalid driven by constant 0
+INFO: [Synth 8-3917] design design_1_shotzombie_0_0 has port m00_axi_rready driven by constant 1
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port s00_axi_awaddr[1]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port s00_axi_awaddr[0]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port s00_axi_awprot[2]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port s00_axi_awprot[1]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port s00_axi_awprot[0]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port s00_axi_arprot[2]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port s00_axi_arprot[1]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port s00_axi_arprot[0]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_bresp[0]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_arready
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rdata[31]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rdata[30]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rdata[29]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rdata[28]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rdata[27]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rdata[26]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rdata[25]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rdata[24]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rdata[23]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rdata[22]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rdata[21]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rdata[20]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rdata[19]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rdata[18]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rdata[17]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rdata[16]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rdata[15]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rdata[14]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rdata[13]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rdata[12]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rdata[11]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rdata[10]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rdata[9]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rdata[8]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rdata[7]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rdata[6]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rdata[5]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rdata[4]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rdata[3]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rdata[2]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rdata[1]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rdata[0]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rresp[1]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rresp[0]
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rlast
+WARNING: [Synth 8-3331] design design_1_shotzombie_0_0 has unconnected port m00_axi_rvalid
+INFO: [Synth 8-3886] merging instance 'U0/u_slave/reg_dma_adr_reg[0]' (FDRE) to 'U0/u_slave/reg_dma_adr_reg[1]'
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\U0/u_slave/reg_dma_adr_reg[1] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\U0/u_master/awaddr_reg[0] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\U0/u_master/awaddr_reg[1] )
+---------------------------------------------------------------------------------
+Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:00:08 ; elapsed = 00:00:09 . Memory (MB): peak = 828.836 ; gain = 504.633
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP and Shift Register Reporting
+---------------------------------------------------------------------------------
+
+Distributed RAM: Preliminary Mapping  Report (see note below)
++------------------------+--------------------------+-----------+----------------------+--------------+
+|Module Name             | RTL Object               | Inference | Size (Depth x Width) | Primitives   | 
++------------------------+--------------------------+-----------+----------------------+--------------+
+|design_1_shotzombie_0_0 | U0/u_core/u_fifo/mem_reg | Implied   | 16 x 32              | RAM32M x 6   | 
++------------------------+--------------------------+-----------+----------------------+--------------+
+
+Note: The table above is a preliminary report that shows the Distributed RAMs at the current stage of the synthesis flow. Some Distributed RAMs may be reimplemented as non Distributed RAM primitives later in the synthesis flow. Multiple instantiated RAMs are reported only once.
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP and Shift Register Reporting
+---------------------------------------------------------------------------------
+
+Report RTL Partitions: 
++-+--------------+------------+----------+
+| |RTL Partition |Replication |Instances |
++-+--------------+------------+----------+
++-+--------------+------------+----------+
+---------------------------------------------------------------------------------
+Start Applying XDC Timing Constraints
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Applying XDC Timing Constraints : Time (s): cpu = 00:00:13 ; elapsed = 00:00:15 . Memory (MB): peak = 828.836 ; gain = 504.633
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Timing Optimization
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Timing Optimization : Time (s): cpu = 00:00:13 ; elapsed = 00:00:15 . Memory (MB): peak = 828.836 ; gain = 504.633
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP and Shift Register Reporting
+---------------------------------------------------------------------------------
+
+Distributed RAM: Final Mapping  Report
++------------------------+--------------------------+-----------+----------------------+--------------+
+|Module Name             | RTL Object               | Inference | Size (Depth x Width) | Primitives   | 
++------------------------+--------------------------+-----------+----------------------+--------------+
+|design_1_shotzombie_0_0 | U0/u_core/u_fifo/mem_reg | Implied   | 16 x 32              | RAM32M x 6   | 
++------------------------+--------------------------+-----------+----------------------+--------------+
+
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP and Shift Register Reporting
+---------------------------------------------------------------------------------
+
+Report RTL Partitions: 
++-+--------------+------------+----------+
+| |RTL Partition |Replication |Instances |
++-+--------------+------------+----------+
++-+--------------+------------+----------+
+---------------------------------------------------------------------------------
+Start Technology Mapping
+---------------------------------------------------------------------------------
+INFO: [Synth 8-3886] merging instance 'U0/u_core/u_fifo/rd_ptr_reg_rep[2]' (FDRE) to 'U0/u_core/u_fifo/rd_ptr_reg[2]'
+INFO: [Synth 8-3886] merging instance 'U0/u_core/u_fifo/rd_ptr_reg_rep[1]' (FDRE) to 'U0/u_core/u_fifo/rd_ptr_reg[1]'
+INFO: [Synth 8-3886] merging instance 'U0/u_core/u_fifo/rd_ptr_reg_rep[0]' (FDRE) to 'U0/u_core/u_fifo/rd_ptr_reg[0]'
+INFO: [Synth 8-3886] merging instance 'U0/u_core/u_fifo/rd_ptr_reg_rep[3]' (FDRE) to 'U0/u_core/u_fifo/rd_ptr_reg[3]'
+---------------------------------------------------------------------------------
+Finished Technology Mapping : Time (s): cpu = 00:00:14 ; elapsed = 00:00:15 . Memory (MB): peak = 843.793 ; gain = 519.590
+---------------------------------------------------------------------------------
+
+Report RTL Partitions: 
++-+--------------+------------+----------+
+| |RTL Partition |Replication |Instances |
++-+--------------+------------+----------+
++-+--------------+------------+----------+
+---------------------------------------------------------------------------------
+Start IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished IO Insertion : Time (s): cpu = 00:00:14 ; elapsed = 00:00:15 . Memory (MB): peak = 843.793 ; gain = 519.590
+---------------------------------------------------------------------------------
+
+Report Check Netlist: 
++------+------------------+-------+---------+-------+------------------+
+|      |Item              |Errors |Warnings |Status |Description       |
++------+------------------+-------+---------+-------+------------------+
+|1     |multi_driven_nets |      0|        0|Passed |Multi driven nets |
++------+------------------+-------+---------+-------+------------------+
+---------------------------------------------------------------------------------
+Start Renaming Generated Instances
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Instances : Time (s): cpu = 00:00:14 ; elapsed = 00:00:15 . Memory (MB): peak = 843.793 ; gain = 519.590
+---------------------------------------------------------------------------------
+
+Report RTL Partitions: 
++-+--------------+------------+----------+
+| |RTL Partition |Replication |Instances |
++-+--------------+------------+----------+
++-+--------------+------------+----------+
+---------------------------------------------------------------------------------
+Start Rebuilding User Hierarchy
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Rebuilding User Hierarchy : Time (s): cpu = 00:00:14 ; elapsed = 00:00:15 . Memory (MB): peak = 843.793 ; gain = 519.590
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Ports
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Ports : Time (s): cpu = 00:00:14 ; elapsed = 00:00:15 . Memory (MB): peak = 843.793 ; gain = 519.590
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:14 ; elapsed = 00:00:15 . Memory (MB): peak = 843.793 ; gain = 519.590
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Nets
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Nets : Time (s): cpu = 00:00:14 ; elapsed = 00:00:15 . Memory (MB): peak = 843.793 ; gain = 519.590
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Writing Synthesis Report
+---------------------------------------------------------------------------------
+
+Report BlackBoxes: 
++-+--------------+----------+
+| |BlackBox name |Instances |
++-+--------------+----------+
++-+--------------+----------+
+
+Report Cell Usage: 
++------+-------+------+
+|      |Cell   |Count |
++------+-------+------+
+|1     |CARRY4 |    46|
+|2     |LUT1   |     9|
+|3     |LUT2   |    27|
+|4     |LUT3   |    67|
+|5     |LUT4   |    34|
+|6     |LUT5   |    52|
+|7     |LUT6   |   107|
+|8     |RAM32M |     6|
+|9     |FDRE   |   387|
+|10    |FDSE   |    15|
++------+-------+------+
+
+Report Instance Areas: 
++------+------------------------+------------------------+------+
+|      |Instance                |Module                  |Cells |
++------+------------------------+------------------------+------+
+|1     |top                     |                        |   750|
+|2     |  U0                    |shotzombie_v1_0         |   750|
+|3     |    u_core              |game_core               |   258|
+|4     |      \gen_btn[0].u_db  |btn_debounce            |    38|
+|5     |      \gen_btn[1].u_db  |btn_debounce_0          |    38|
+|6     |      \gen_btn[2].u_db  |btn_debounce_1          |    40|
+|7     |      u_fifo            |event_fifo              |    36|
+|8     |      u_lock            |lockout_timer           |    24|
+|9     |    u_master            |shotzombie_v1_0_M00_AXI |    85|
+|10    |    u_slave             |shotzombie_v1_0_S00_AXI |   348|
++------+------------------------+------------------------+------+
+---------------------------------------------------------------------------------
+Finished Writing Synthesis Report : Time (s): cpu = 00:00:14 ; elapsed = 00:00:15 . Memory (MB): peak = 843.793 ; gain = 519.590
+---------------------------------------------------------------------------------
+Synthesis finished with 0 errors, 0 critical warnings and 46 warnings.
+Synthesis Optimization Runtime : Time (s): cpu = 00:00:09 ; elapsed = 00:00:11 . Memory (MB): peak = 843.793 ; gain = 169.820
+Synthesis Optimization Complete : Time (s): cpu = 00:00:14 ; elapsed = 00:00:16 . Memory (MB): peak = 843.793 ; gain = 519.590
+INFO: [Project 1-571] Translating synthesized netlist
+INFO: [Netlist 29-17] Analyzing 52 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-570] Preparing netlist for logic optimization
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 851.410 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 6 instances were transformed.
+  RAM32M => RAM32M (RAMD32, RAMD32, RAMD32, RAMD32, RAMD32, RAMD32, RAMS32, RAMS32): 6 instances
+
+INFO: [Common 17-83] Releasing license: Synthesis
+141 Infos, 102 Warnings, 0 Critical Warnings and 0 Errors encountered.
+synth_design completed successfully
+synth_design: Time (s): cpu = 00:00:16 ; elapsed = 00:00:17 . Memory (MB): peak = 851.410 ; gain = 538.688
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 851.410 ; gain = 0.000
+WARNING: [Constraints 18-5210] No constraints selected for write.
+Resolution: This message can indicate that there are no constraints for the design, or it can indicate that the used_in flags are set such that the constraints are ignored. This later case is used when running synth_design to not write synthesis constraints to the resulting checkpoint. Instead, project constraints are read when the synthesized design is opened.
+INFO: [Common 17-1381] The checkpoint 'C:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.runs/design_1_shotzombie_0_0_synth_1/design_1_shotzombie_0_0.dcp' has been generated.
+INFO: [Coretcl 2-1648] Added synthesis output to IP cache for IP design_1_shotzombie_0_0, cache-ID = b70b3de47b90be4a
+INFO: [Coretcl 2-1174] Renamed 9 cell refs.
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 851.410 ; gain = 0.000
+WARNING: [Constraints 18-5210] No constraints selected for write.
+Resolution: This message can indicate that there are no constraints for the design, or it can indicate that the used_in flags are set such that the constraints are ignored. This later case is used when running synth_design to not write synthesis constraints to the resulting checkpoint. Instead, project constraints are read when the synthesized design is opened.
+INFO: [Common 17-1381] The checkpoint 'C:/Users/user/Desktop/final_project/shotzombie/hw/vivado/zombie_hw/zombie_hw.runs/design_1_shotzombie_0_0_synth_1/design_1_shotzombie_0_0.dcp' has been generated.
+INFO: [runtcl-4] Executing : report_utilization -file design_1_shotzombie_0_0_utilization_synth.rpt -pb design_1_shotzombie_0_0_utilization_synth.pb
+INFO: [Common 17-206] Exiting Vivado at Thu Dec 17 14:43:55 2026...
