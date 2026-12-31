@@ -413,5 +413,5 @@ hw4/
 └── IP/hw2/                 HW2.2 Vivado 專案 (hw2_wrapper.bit 來源)
 ```
 
-### Demo 影片
+## 八、 Demo 影片
 https://youtube.com/shorts/v4z6O3NVyjo?si=2Gj-6x8IzAYOg0d5
